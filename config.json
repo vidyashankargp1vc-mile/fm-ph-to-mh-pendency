@@ -1,0 +1,6 @@
+{
+  "title": "Dispatch Breach Control Tower",
+  "bucket_edges_hours": [6, 12, 24],
+  "top_hubs": 20,
+  "snapshot": "auto"
+}

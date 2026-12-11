@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispatch Breach Control Tower</title>
+<script>
+// set theme before paint
+(function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#eef2f8;--bg2:#e3e9f4;--card:rgba(255,255,255,.86);--card-solid:#fff;--line:#dbe3ef;--ink:#0f172a;--ink2:#475569;--ink3:#8492a6;
+  --head:#1f4e79;--headink:#fff;--accent:#4f46e5;--hover:#f1f5fb;--sel:#e0e7ff;--shadow:0 1px 2px rgba(15,23,42,.05),0 8px 28px rgba(31,78,121,.08);
+  --t-total:linear-gradient(135deg,#1f4e79,#2b6cb0);--t-pend:linear-gradient(135deg,#c55a11,#ea7a2a);--t-late:linear-gradient(135deg,#7030a0,#9b4fd0);--t-lost:linear-gradient(135deg,#b00000,#e03131);
+  --b0:#38bdf8;--b1:#fbbf24;--b2:#f97316;--b3:#dc2626;--b4:#9f1239;--b5:#4c0519;
+  --pend:#ea7a2a;--late:#8b4bc4;--grid:#e5eaf3;
+}
+[data-theme=dark]{
+  --bg:#070b17;--bg2:#0d1428;--card:rgba(20,28,50,.72);--card-solid:#121a30;--line:#222d4b;--ink:#e8edf8;--ink2:#a2afc9;--ink3:#6b7a9a;
+  --head:#18284a;--headink:#dfe8ff;--accent:#818cf8;--hover:#192443;--sel:#27336b;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 34px rgba(0,0,0,.45);
+  --t-total:linear-gradient(135deg,#1e4a8a,#2f7ae5);--t-pend:linear-gradient(135deg,#b4500d,#f58a34);--t-late:linear-gradient(135deg,#5b2a8a,#a45be0);--t-lost:linear-gradient(135deg,#9b0b0b,#ef4444);
+  --b0:#38bdf8;--b1:#fbbf24;--b2:#fb923c;--b3:#f43f5e;--b4:#e11d48;--b5:#be123c;--pend:#fb923c;--late:#a78bfa;--grid:#1d2744;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 600px at 85% -10%,var(--bg2),transparent 60%),var(--bg);min-height:100vh;
+  transition:background-color .5s,color .4s;font-variant-numeric:tabular-nums}
+.wrap{max-width:1560px;margin:0 auto;padding:22px 28px 60px;position:relative;z-index:2}
+header{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;padding-right:150px;min-height:150px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em;font-weight:800}
+h1 span{background:linear-gradient(90deg,var(--accent),#ea7a2a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--ink2);font-size:13px;margin-top:4px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--ink2)}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e88;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px #22c55e00}}
+select,button,input{font:inherit;color:var(--ink);background:var(--card-solid);border:1px solid var(--line);border-radius:10px;padding:6px 10px;outline:none}
+button{cursor:pointer;transition:.15s}button:hover{border-color:var(--accent);color:var(--accent)}
+input:focus,select:focus{border-color:var(--accent)}
+.bar{padding-right:120px!important;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px;position:sticky;top:0;z-index:20;padding:10px 12px;border-radius:14px;background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 6px 3px 10px;border-radius:99px;background:var(--sel);color:var(--ink);font-size:12px;border:1px solid var(--accent)}
+.chip b{font-weight:600;color:var(--ink2)}.chip i{cursor:pointer;font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#0002}
+.chip i:hover{background:var(--accent);color:#fff}
+.hint{color:var(--ink3);font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{border-radius:16px;padding:18px 20px;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;border:2px solid transparent}
+.kpi:hover{transform:translateY(-3px)}.kpi.on{border-color:#fff;box-shadow:0 0 0 3px var(--accent),var(--shadow)}
+.kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:#fff2}
+.kpi .v{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.kpi .l{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.85;font-weight:600}
+.kpi .s{font-size:12px;opacity:.9;margin-top:4px}
+.k1{background:var(--t-total)}.k2{background:var(--t-pend)}.k3{background:var(--t-late)}.k4{background:var(--t-lost)}
+.minis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+.mini .l{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em}.mini .v{font-size:22px;font-weight:700;margin-top:2px}
+.grid{display:grid;gap:14px;margin-bottom:14px}
+.g3{grid-template-columns:1.1fr 1.7fr 1.2fr}.g2{grid-template-columns:1fr 1fr}.g21{grid-template-columns:2fr 1fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);backdrop-filter:blur(8px);min-width:0;transition:background .4s,border-color .4s}
+.card h3{margin:0 0 2px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .d{font-size:12px;color:var(--ink3);margin-bottom:10px}
+.tools{display:flex;gap:6px}.tools button{padding:2px 8px;font-size:11px;border-radius:8px}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ins{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--hover);border:1px solid var(--line);font-size:13px}
+.ins .ic{font-size:18px;line-height:1.2}.ins b{color:var(--accent)}
+.ins.bad{border-left:4px solid #ef4444}.ins.warn{border-left:4px solid #f59e0b}.ins.ok{border-left:4px solid #22c55e}.ins.info{border-left:4px solid var(--accent)}
+svg text{fill:var(--ink2);font-size:11px;font-family:inherit}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tw{overflow:auto;max-height:560px;border-radius:10px;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{background:var(--head);color:var(--headink);position:sticky;top:0;z-index:2;padding:8px 10px;font-weight:600;white-space:nowrap;cursor:pointer;user-select:none;text-align:right;font-size:12px}
+th:first-child,td:first-child{text-align:left}
+th:hover{filter:brightness(1.2)}th .ar{opacity:.7;font-size:10px;margin-left:3px}
+td{padding:6px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;position:relative}
+tbody tr{cursor:pointer;transition:background .12s}tbody tr:hover{background:var(--hover)}tbody tr.sel{background:var(--sel)}
+tr.gt td{font-weight:700;background:var(--hover);position:sticky;bottom:0;border-top:2px solid var(--head);cursor:default}
+td.name{max-width:300px;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+td .db{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.13;pointer-events:none}
+.sec{margin:26px 0 10px;font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:10px}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+#tip{position:fixed;pointer-events:none;z-index:99;background:#0f172a;color:#fff;padding:7px 10px;border-radius:9px;font-size:12px;opacity:0;transition:opacity .12s;max-width:280px;box-shadow:0 8px 24px #0006;line-height:1.5}
+.rect{transition:opacity .15s}.rect:hover{opacity:.78}
+footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
+/* lamp */
+#lampbox{position:fixed;top:0;right:22px;width:110px;z-index:50;user-select:none}
+#lamp{width:70px;height:172px;margin-left:20px;cursor:pointer;overflow:visible;display:block}
+#cord{transition:transform .18s cubic-bezier(.3,1.8,.5,1)}#lamp.pull #cord{transform:translateY(16px)}
+#cone{position:fixed;top:78px;right:-170px;width:560px;height:640px;pointer-events:none;z-index:1;
+  clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(to bottom,rgba(255,207,110,.55),rgba(255,207,110,.0) 85%);
+  opacity:1;transition:opacity .6s;filter:blur(6px)}
+[data-theme=dark] #cone{opacity:0}
+#bulbglow{transition:opacity .5s,fill .5s}[data-theme=dark] #bulbglow{opacity:0}
+#bulb{transition:fill .5s}[data-theme=light] #bulb{fill:#fff3b0}[data-theme=dark] #bulb{fill:#4b5563}
+#shade{transition:fill .5s}[data-theme=light] #shade{fill:#f59e0b}[data-theme=dark] #shade{fill:#334155}
+.lamplabel{position:absolute;top:166px;left:0;right:0;text-align:center;font-size:10px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(2,1fr)}.minis{grid-template-columns:repeat(3,1fr)}.g3,.g2,.g21{grid-template-columns:1fr}.insights{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.wrap{padding:14px}header{padding-right:110px}.kpis,.insights,.minis{grid-template-columns:1fr 1fr}h1{font-size:22px}#lampbox{transform:scale(.7);transform-origin:top right;right:8px}}
+@media print{#lampbox,#cone,.bar,.tools{display:none}}
+</style>
+</head>
+<body>
+<div id="cone"></div>
+<div id="lampbox" title="Pull the cord to switch theme">
+<svg id="lamp" viewBox="0 0 110 270" aria-label="Lamp: toggle light/dark theme" role="button" tabindex="0">
+  <rect x="0" y="0" width="110" height="5" fill="var(--ink3)" opacity=".5"/>
+  <line x1="55" y1="5" x2="55" y2="78" stroke="var(--ink3)" stroke-width="2"/>
+  <ellipse id="bulbglow" cx="55" cy="132" rx="46" ry="34" fill="#ffd166" opacity=".55" style="filter:blur(14px)"/>
+  <path id="shade" d="M20 126 L38 78 H72 L90 126 Z" stroke="#0003" stroke-width="1"/>
+  <path d="M38 78 H72 L76 92 H34 Z" fill="#fff" opacity=".18"/>
+  <ellipse id="bulb" cx="55" cy="128" rx="16" ry="9"/>
+  <g id="cord">
+    <line x1="84" y1="116" x2="84" y2="186" stroke="var(--ink3)" stroke-width="1.6"/>
+    <circle cx="84" cy="192" r="6" fill="var(--accent)" stroke="#0004"/>
+  </g>
+</svg>
+<div class="lamplabel" id="lamplabel">pull me</div>
+</div>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>🚚 <span id="ttl">Dispatch Breach Control Tower</span></h1>
+    <div class="sub">
+      <span class="pill"><span class="dot"></span>Live from latest commit</span>
+      <span id="metaline"></span>
+    </div>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+    <label class="hint" for="dsel">Report date</label><select id="dsel"></select>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="chips" id="chips"><span class="hint">Click any KPI tile, table row or hub to cross-filter the whole dashboard</span></div>
+  <input id="q" placeholder="Search hub / GM / seller…" style="min-width:200px">
+  <button id="clr">Clear filters</button>
+</div>
+
+<div class="kpis" id="kpis"></div>
+<div class="minis" id="minis"></div>
+
+<div class="sec">Insights</div>
+<div class="insights" id="insights"></div>
+
+<div class="sec">Overview</div>
+<div class="grid g3">
+  <div class="card"><h3>Breach split</h3><div class="d">Pending (not yet dispatched) vs dispatched after cut-off</div><div id="c_donut"></div></div>
+  <div class="card"><h3>Delay distribution</h3><div class="d">Hours beyond dispatch cut-off · dashed lines = bucket edges</div><div id="c_hist"></div><div class="legend" id="lg_hist"></div></div>
+  <div class="card"><h3>Trend by report date</h3><div class="d">Commit more daily zips to grow this</div><div id="c_trend"></div></div>
+</div>
+<div class="grid g3">
+  <div class="card"><h3>Zone × delay bucket</h3><div class="d">Click a bar to filter</div><div id="c_zone"></div><div class="legend" id="lg_b"></div></div>
+  <div class="card"><h3>Cut-off slot</h3><div class="d">Breaches by dispatch cut-off time</div><div id="c_cut"></div><div class="legend"><span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Dispatched late</span></div></div>
+  <div class="card"><h3>Current status</h3><div class="d">Where shipments sit right now</div><div id="c_status"></div></div>
+</div>
+<div class="grid g2">
+  <div class="card"><h3>Zone-type (B1…B10, zonal)</h3><div class="d">By delay bucket</div><div id="c_zt"></div></div>
+  <div class="card"><h3>Satellite vs non-satellite</h3><div class="d">By delay bucket</div><div id="c_sat"></div></div>
+</div>
+
+<div class="sec">Detail tables (same cuts as the daily mail)</div>
+<div class="grid g2"><div class="card"><h3>1. Status wise <span class="tools" data-t="status"></span></h3><div class="tw" id="t_status"></div></div>
+<div class="card"><h3>2. Zone wise <span class="tools" data-t="zone"></span></h3><div class="tw" id="t_zone"></div></div></div>
+<div class="grid"><div class="card"><h3>3. GM wise <span class="tools" data-t="gm"></span></h3><div class="tw" id="t_gm"></div></div></div>
+<div class="grid"><div class="card"><h3>4. Top hubs (sorted by total breach) <span class="tools"><select id="topn"><option>10</option><option selected>20</option><option>50</option><option value="9999">All</option></select><span data-t="hub" style="display:contents"></span></span></h3><div class="tw" id="t_hub"></div></div></div>
+<div class="grid g2"><div class="card"><h3>5. Mother-hub wise <span class="tools" data-t="mh"></span></h3><div class="tw" id="t_mh"></div></div>
+<div class="card"><h3>6. Top sellers <span class="tools" data-t="seller"></span></h3><div class="d">Top 40 sellers overall, filtered by hub/zone/GM selections</div><div class="tw" id="t_seller"></div></div></div>
+
+<footer id="foot"></footer>
+</div>
+<div id="tip"></div>
+
+<script>
+const $=s=>document.querySelector(s), fmt=n=>Math.round(n).toLocaleString('en-US'), pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'–', f1=n=>n==null||isNaN(n)?'–':n.toFixed(1);
+const BC=['var(--b0)','var(--b1)','var(--b2)','var(--b3)','var(--b4)','var(--b5)'];
+let D=null,IDX=null,ROWS=[],BL=[],PREV=null;
+const F={zone:new Set,gm:new Set,hub:new Set,st:new Set,state:new Set,sat:new Set,zt:new Set,mh:new Set,cut:new Set};
+const FLAB={zone:'Zone',gm:'GM',hub:'Hub',st:'Status',state:'State',sat:'Satellite',zt:'Zone-type',mh:'Mother hub',cut:'Cut-off'};
+let SORT={},TEXT='';
+
+/* ---------- theme / lamp ---------- */
+const lamp=$('#lamp');
+function setTheme(t,save=true){document.documentElement.dataset.theme=t;try{save&&localStorage.setItem('theme',t)}catch(e){};$('#lamplabel').textContent=t==='light'?'lamp on':'lamp off'}
+function toggleTheme(){lamp.classList.add('pull');setTimeout(()=>lamp.classList.remove('pull'),180);setTheme(document.documentElement.dataset.theme==='light'?'dark':'light')}
+lamp.addEventListener('click',toggleTheme);lamp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleTheme()}});
+setTheme(document.documentElement.dataset.theme,false);
+
+/* ---------- tooltip ---------- */
+const tip=$('#tip');
+document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.opacity=0;return}
+  tip.innerHTML=t.dataset.tip;tip.style.opacity=1;const w=tip.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;tip.style.left=x+'px';tip.style.top=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-8)+'px'});
+
+/* ---------- load ---------- */
+async function boot(){
+  IDX=await (await fetch('data/index.json?'+Date.now())).json();
+  const sel=$('#dsel');sel.innerHTML=IDX.dates.slice().reverse().map(d=>`<option>${d}</option>`).join('');
+  const want=new URLSearchParams(location.search).get('date');sel.value=IDX.dates.includes(want)?want:IDX.latest;
+  sel.onchange=()=>load(sel.value);await load(sel.value);
+}
+async function load(date){
+  D=await (await fetch(`data/${date}.json?`+Date.now())).json();
+  const i=IDX.dates.indexOf(date);PREV=i>0?IDX.summary[i-1]:null;
+  const e=D.meta.edges;BL=e.map((x,k)=>(k?e[k-1]:0)+'–'+x+'h');BL.unshift('<'+e[0]+'h');BL=[ '<'+e[0]+'h',...e.slice(1).map((x,k)=>e[k]+'–'+x+'h'),'≥'+e[e.length-1]+'h'];
+  const H=D.hubs,R=D.rows;ROWS=[];
+  for(let i=0;i<R.n.length;i++){const h=R.h[i],b=R.b[i];let k=0;while(k<e.length&&b>=e[k])k++;
+    ROWS.push({hi:h,hub:H.name[h],zone:H.z[h],gm:H.g[h],sat:H.s[h],st:D.status[R.st[i]],zt:R.zt[i]<0?'n/a':D.zonetype[R.zt[i]],mh:D.mh[R.mh[i]],cut:D.cuts[R.c[i]],p:R.p[i],state:R.p[i],bin:b,k,n:R.n[i],l:R.l[i],d:R.d[i]})}
+  $('#ttl').textContent=D.meta.title;document.title=D.meta.title;
+  $('#metaline').innerHTML=`Report <b>${D.meta.date}</b> · snapshot <b>${D.meta.snapshot}</b> · source <code>${D.meta.source}</code>`;
+  $('#foot').textContent=`${fmt(D.meta.rows)} unique shipments (${fmt(D.meta.dupes_removed)} duplicate tracking IDs removed from ${fmt(D.meta.rows_raw)} rows) · delay = dispatch time (or snapshot if still pending) − dispatch cut-off · rebuilt automatically on every commit of data/*.zip`;
+  render();
+}
+
+/* ---------- filtering & aggregation ---------- */
+const pass=r=>{for(const k in F){if(F[k].size&&!F[k].has(k==='state'?r.p:r[k]))return false}
+  if(TEXT&&!(r.hub+' '+r.gm+' '+r.mh).toLowerCase().includes(TEXT))return false;return true};
+function agg(keyFn,rows){const m=new Map;for(const r of rows){const k=keyFn(r);let a=m.get(k);if(!a){a={key:k,n:0,p:0,l:0,d:0,b:BL.map(()=>0)};m.set(k,a)}
+  a.n+=r.n;a.l+=r.l;a.d+=r.d;a.b[r.k]+=r.n;if(r.p)a.p+=r.n}return[...m.values()]}
+function tot(rows){return rows.reduce((a,r)=>{a.n+=r.n;a.l+=r.l;a.d+=r.d;if(r.p)a.p+=r.n;a.b[r.k]+=r.n;return a},{n:0,p:0,l:0,d:0,b:BL.map(()=>0)})}
+function toggle(dim,v){const s=F[dim];s.has(v)?s.delete(v):s.add(v);render()}
+
+/* ---------- render ---------- */
+function render(){
+  const rows=ROWS.filter(pass),T=tot(rows);
+  chips();kpis(T);minis(rows,T);insights(rows,T);
+  donut(T);hist(rows);trend();
+  hstack('#c_zone',agg(r=>r.zone,rows).sort((a,b)=>b.n-a.n),'zone');
+  cuts(rows);hstack('#c_status',agg(r=>r.st,rows).sort((a,b)=>b.n-a.n),'st');
+  hstack('#c_zt',agg(r=>r.zt,rows).sort((a,b)=>b.n-a.n),'zt');hstack('#c_sat',agg(r=>r.sat,rows).sort((a,b)=>b.n-a.n),'sat');
+  table('status','Status',agg(r=>r.st,rows),'st');table('zone','Zone',agg(r=>r.zone,rows),'zone');table('gm','GM',agg(r=>r.gm,rows),'gm');
+  table('hub','Hub',agg(r=>r.hub,rows),'hub',+$('#topn').value);table('mh','Mother hub',agg(r=>r.mh,rows),'mh',15);sellers();
+  $('#lg_b').innerHTML=BL.map((b,i)=>`<span><i style="background:${BC[i]}"></i>${b}</span>`).join('');
+  $('#lg_hist').innerHTML=`<span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Dispatched late</span>`;
+}
+function chips(){const el=$('#chips');let h='';for(const k in F)for(const v of F[k])h+=`<span class="chip"><b>${FLAB[k]}</b> ${k==='state'?(v?'Pending':'Dispatched late'):v}<i data-k="${k}" data-v="${v}">×</i></span>`;
+  el.innerHTML=h||'<span class="hint">Click any KPI tile, table row or chart bar to cross-filter the whole dashboard</span>';
+  el.querySelectorAll('i').forEach(i=>i.onclick=()=>{F[i.dataset.k].delete(i.dataset.k==='state'?+i.dataset.v:i.dataset.v);render()})}
+$('#clr').onclick=()=>{for(const k in F)F[k].clear();TEXT='';$('#q').value='';render()};
+$('#q').oninput=e=>{TEXT=e.target.value.trim().toLowerCase();render()};
+$('#topn').onchange=render;
+
+function countUp(el,to){const from=+el.dataset.v||0;el.dataset.v=to;const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0)}
+function kpis(T){
+  const tiles=[['k1','Total breach',T.n,'Shipments past dispatch cut-off','all'],['k2','Pending',T.p,pc(T.p,T.n)+' still undispatched','1'],['k3','Dispatched late',T.n-T.p,pc(T.n-T.p,T.n)+' shipped after cut-off','0'],['k4','Marked lost',T.l,pc(T.l,T.n)+' of breaches','']];
+  const el=$('#kpis');if(!el.children.length)el.innerHTML=tiles.map(t=>`<div class="kpi ${t[0]}"><div class="l"></div><div class="v">0</div><div class="s"></div></div>`).join('');
+  tiles.forEach((t,i)=>{const c=el.children[i];c.querySelector('.l').textContent=t[1];c.querySelector('.s').textContent=t[3];countUp(c.querySelector('.v'),t[2]);
+    c.classList.toggle('on',(t[4]==='1'&&F.state.has(1)&&F.state.size===1)||(t[4]==='0'&&F.state.has(0)&&F.state.size===1));
+    c.onclick=()=>{if(t[4]==='')return;F.state.clear();if(t[4]!=='all')F.state.add(+t[4]);render()}})}
+function quant(rows,q){const c=new Array(48).fill(0);let N=0;rows.forEach(r=>{c[r.bin]+=r.n;N+=r.n});let a=0;for(let i=0;i<48;i++){a+=c[i];if(a>=N*q)return i+.5}return 0}
+function minis(rows,T){const hubs=new Set(rows.map(r=>r.hi)).size,last=T.b[T.b.length-1];
+  const m=[['Avg delay',f1(T.n?T.d/T.n:NaN)+' h'],['Median delay','≈ '+f1(quant(rows,.5))+' h'],['P90 delay','≈ '+f1(quant(rows,.9))+' h'],[BL[BL.length-1]+' shipments',fmt(last)+' · '+pc(last,T.n)],['Hubs breaching',fmt(hubs)],['Pending avg age',f1(T.p?rows.filter(r=>r.p).reduce((a,r)=>a+r.d,0)/T.p:NaN)+' h']];
+  $('#minis').innerHTML=m.map(x=>`<div class="mini"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('')}
+
+function insights(rows,T){
+  const out=[];const add=(c,i,h)=>out.push(`<div class="ins ${c}"><div class="ic">${i}</div><div>${h}</div></div>`);
+  if(!T.n){$('#insights').innerHTML='<div class="ins info"><div class="ic">ℹ️</div><div>No shipments match the current filters.</div></div>';return}
+  add(T.p/T.n>.3?'bad':'warn','🚨',`<b>${fmt(T.n)}</b> shipments breached dispatch cut-off; <b>${fmt(T.p)}</b> (${pc(T.p,T.n)}) are still sitting undispatched.`);
+  const z=agg(r=>r.zone,rows).sort((a,b)=>b.n-a.n);if(z.length)add('info','🧭',`<b>${z[0].key}</b> zone carries ${pc(z[0].n,T.n)} of breaches${z[1]?`, followed by <b>${z[1].key}</b> (${pc(z[1].n,T.n)})`:''}.`);
+  const g=agg(r=>r.gm,rows).sort((a,b)=>b.n-a.n);if(g.length){const t3=g.slice(0,3).reduce((a,x)=>a+x.n,0);add('warn','👤',`<b>${g[0].key}</b> owns the most breaches (${fmt(g[0].n)}, ${pc(g[0].n,T.n)}). Top 3 GMs = <b>${pc(t3,T.n)}</b> of the total.`)}
+  const h=agg(r=>r.hub,rows).sort((a,b)=>b.n-a.n);if(h.length){const t10=h.slice(0,10).reduce((a,x)=>a+x.n,0);add('info','🏭',`Top 10 hubs drive <b>${pc(t10,T.n)}</b> of breaches. Worst: <b>${h[0].key}</b> (${fmt(h[0].n)}).`)}
+  const lb=BL.length-1,hl=h.filter(x=>x.b[lb]>0).sort((a,b)=>b.b[lb]-a.b[lb]);if(hl.length)add(T.b[lb]/T.n>.2?'bad':'warn','⏱️',`<b>${fmt(T.b[lb])}</b> shipments (${pc(T.b[lb],T.n)}) are ${BL[lb]} past cut-off, led by <b>${hl[0].key}</b> (${fmt(hl[0].b[lb])}).`);
+  const hp=h.filter(x=>x.p>0).sort((a,b)=>b.p-a.p);if(hp.length)add('bad','📦',`Biggest undispatched pile: <b>${hp[0].key}</b> with <b>${fmt(hp[0].p)}</b> pending shipments (${pc(hp[0].p,hp[0].n)} of its breaches).`);
+  const hd=h.filter(x=>x.n>=100).sort((a,b)=>b.d/b.n-a.d/a.n);if(hd.length)add('warn','🐢',`Slowest hub (≥100 breaches): <b>${hd[0].key}</b> averaging <b>${f1(hd[0].d/hd[0].n)} h</b> beyond cut-off.`);
+  const c=agg(r=>r.cut,rows).sort((a,b)=>b.n-a.n);if(c.length)add('info','🕒',`Worst cut-off slot: <b>${c[0].key}</b> (${fmt(c[0].n)} breaches, ${pc(c[0].n,T.n)}).`);
+  if(T.l)add('bad','🧯',`<b>${fmt(T.l)}</b> shipments already marked lost (${pc(T.l,T.n)}) — ${fmt(rows.filter(r=>r.p).reduce((a,r)=>a+r.l,0))} of them still pending.`);
+  const st=agg(r=>r.st,rows).sort((a,b)=>b.n-a.n);if(st.length)add('info','📍',`Most shipments are in <b>${st[0].key}</b> (${pc(st[0].n,T.n)}).`);
+  if(PREV&&!Object.values(F).some(s=>s.size)&&!TEXT){const d=T.n-PREV.total;add(d>0?'bad':'ok',d>0?'📈':'📉',`Vs <b>${PREV.date}</b>: breaches ${d>0?'up':'down'} <b>${fmt(Math.abs(d))}</b> (${pc(Math.abs(d),PREV.total)}); pending ${T.p-PREV.pending>=0?'+':'−'}${fmt(Math.abs(T.p-PREV.pending))}.`)}
+  $('#insights').innerHTML=out.join('')}
+
+/* ---------- charts ---------- */
+const NS='http://www.w3.org/2000/svg';
+function donut(T){const el=$('#c_donut'),parts=[['Pending',T.p,'var(--pend)',1],['Dispatched late',T.n-T.p,'var(--late)',0]],R=78,r=52,cx=100,cy=100;let a0=-Math.PI/2,s='';
+  parts.forEach(p=>{if(!T.n||!p[1])return;const fr=p[1]/T.n,a1=a0+fr*2*Math.PI-(fr>.999?.001:0),big=fr>.5?1:0,P=(a,rad)=>[cx+rad*Math.cos(a),cy+rad*Math.sin(a)];
+    const [x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[x2,y2]=P(a1,r),[x3,y3]=P(a0,r);
+    s+=`<path class="rect" style="cursor:pointer" data-s="${p[3]}" data-tip="<b>${p[0]}</b><br>${fmt(p[1])} · ${pc(p[1],T.n)}" fill="${p[2]}" d="M${x0} ${y0}A${R} ${R} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${big} 0 ${x3} ${y3}Z"/>`;a0=a1});
+  el.innerHTML=`<svg viewBox="0 0 200 200" style="max-width:240px;margin:auto;display:block">${s}<text x="100" y="98" text-anchor="middle" style="font-size:22px;font-weight:800;fill:var(--ink)">${fmt(T.n)}</text><text x="100" y="116" text-anchor="middle">breaches</text></svg>
+  <div class="legend" style="justify-content:center"><span><i style="background:var(--pend)"></i>Pending ${pc(T.p,T.n)}</span><span><i style="background:var(--late)"></i>Dispatched late ${pc(T.n-T.p,T.n)}</span></div>`;
+  el.querySelectorAll('path').forEach(p=>p.onclick=()=>toggle('state',+p.dataset.s))}
+function axis(maxv,h,pad,w,l){let s='';const st=niceStep(maxv/4);for(let v=0;v<=maxv;v+=st){const y=pad.t+(h-pad.t-pad.b)*(1-v/maxv);s+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${pad.l-6}" y="${y+3}" text-anchor="end">${v>=1000?(v/1000)+'k':v}</text>`}return s}
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1))),m=x/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p}
+function hist(rows){const W=620,H=260,pad={l:40,r:8,t:10,b:28},nb=48,pnd=new Array(nb).fill(0),lat=new Array(nb).fill(0);rows.forEach(r=>(r.p?pnd:lat)[r.bin]+=r.n);
+  let mx=Math.max(1,...pnd.map((v,i)=>v+lat[i]));const top=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));mx=top;const bw=(W-pad.l-pad.r)/nb;let s=axis(mx,H,pad,W);
+  for(let i=0;i<nb;i++){const x=pad.l+i*bw,hh=H-pad.t-pad.b,hp=hh*pnd[i]/mx,hl=hh*lat[i]/mx;
+    s+=`<g class="rect" data-tip="<b>${i}–${i+1}${i===47?'+':''} h</b><br>Pending: ${fmt(pnd[i])}<br>Late: ${fmt(lat[i])}"><rect x="${x+.5}" y="${H-pad.b-hp-hl}" width="${bw-1}" height="${hl}" fill="var(--late)"/><rect x="${x+.5}" y="${H-pad.b-hp}" width="${bw-1}" height="${hp}" fill="var(--pend)"/><rect x="${x}" y="${pad.t}" width="${bw}" height="${hh}" fill="transparent"/></g>`;
+    if(i%6===0)s+=`<text x="${x}" y="${H-10}">${i}h</text>`}
+  D.meta.edges.forEach(e=>{const x=pad.l+e*bw;s+=`<line x1="${x}" x2="${x}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--ink3)" stroke-dasharray="4 3"/>`});
+  $('#c_hist').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`}
+function trend(){const S=IDX.summary,W=420,H=250,pad={l:40,r:14,t:14,b:30};let mx=Math.max(...S.map(x=>x.total))||1;mx=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));let s=axis(mx,H,pad,W);
+  const X=i=>S.length===1?W/2:pad.l+(W-pad.l-pad.r)*i/(S.length-1),Y=v=>pad.t+(H-pad.t-pad.b)*(1-v/mx);
+  [['total','var(--accent)','Total'],['pending','var(--pend)','Pending'],['late','var(--late)','Late']].forEach(([k,c,n])=>{
+    if(S.length>1)s+=`<polyline fill="none" stroke="${c}" stroke-width="2.4" points="${S.map((x,i)=>X(i)+','+Y(x[k])).join(' ')}"/>`;
+    S.forEach((x,i)=>s+=`<circle class="rect" cx="${X(i)}" cy="${Y(x[k])}" r="${x.date===D.meta.date?6:4}" fill="${c}" stroke="var(--card-solid)" stroke-width="2" data-tip="<b>${x.date}</b><br>${n}: ${fmt(x[k])}"/>`)});
+  S.forEach((x,i)=>{if(S.length<8||i%Math.ceil(S.length/6)===0)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${x.date.slice(5)}</text>`});
+  $('#c_trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg><div class="legend"><span><i style="background:var(--accent)"></i>Total</span><span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Late</span></div>`}
+function hstack(sel,items,dim){const el=$(sel),W=420,rh=26,H=Math.max(60,items.length*rh+6),lw=96,mx=Math.max(1,...items.map(x=>x.n));let s='';
+  items.slice(0,14).forEach((it,i)=>{const y=i*rh+4;let x=lw;const sc=(W-lw-52)/mx;
+    s+=`<g style="cursor:pointer" data-k="${it.key}"><text x="${lw-6}" y="${y+14}" text-anchor="end" ${F[dim].has(it.key)?'style="font-weight:800;fill:var(--accent)"':''}>${String(it.key).slice(0,16)}</text>`;
+    it.b.forEach((v,k)=>{if(!v)return;const w=v*sc;s+=`<rect class="rect" x="${x}" y="${y}" width="${w}" height="18" rx="3" fill="${BC[k]}" data-tip="<b>${it.key}</b> · ${BL[k]}<br>${fmt(v)} (${pc(v,it.n)})"/>`;x+=w});
+    s+=`<text x="${x+5}" y="${y+14}">${fmt(it.n)}</text><rect x="0" y="${y-2}" width="${W}" height="${rh-4}" fill="transparent"/></g>`});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${Math.min(items.length,14)*rh+6}">${s}</svg>`;el.querySelectorAll('g[data-k]').forEach(g=>g.onclick=()=>toggle(dim,g.dataset.k))}
+function cuts(rows){const el=$('#c_cut'),W=420,H=240,pad={l:38,r:6,t:10,b:44},it=D.cuts.map(c=>({c,p:0,l:0}));const ix=Object.fromEntries(D.cuts.map((c,i)=>[c,i]));rows.forEach(r=>it[ix[r.cut]][r.p?'p':'l']+=r.n);
+  let mx=Math.max(1,...it.map(x=>x.p+x.l));mx=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));const bw=(W-pad.l-pad.r)/it.length;let s=axis(mx,H,pad,W);
+  it.forEach((x,i)=>{const hh=H-pad.t-pad.b,hp=hh*x.p/mx,hl=hh*x.l/mx,X=pad.l+i*bw;
+    s+=`<g class="rect" style="cursor:pointer" data-c="${x.c}" data-tip="<b>${x.c}</b><br>Pending: ${fmt(x.p)}<br>Late: ${fmt(x.l)}"><rect x="${X+1}" y="${H-pad.b-hp-hl}" width="${Math.max(1,bw-2)}" height="${hl}" fill="var(--late)"/><rect x="${X+1}" y="${H-pad.b-hp}" width="${Math.max(1,bw-2)}" height="${hp}" fill="var(--pend)"/><rect x="${X}" y="${pad.t}" width="${bw}" height="${hh}" fill="transparent"/></g>`;
+    if(it.length<=14||i%2===0)s+=`<text transform="translate(${X+bw/2},${H-pad.b+8}) rotate(60)" text-anchor="start" style="font-size:9px">${x.c.slice(0,2)+'·'+x.c.slice(7)}</text>`});
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;el.querySelectorAll('g[data-c]').forEach(g=>g.onclick=()=>toggle('cut',g.dataset.c))}
+
+/* ---------- tables ---------- */
+const TB={};
+function table(id,label,items,dim,limit){
+  const s=SORT[id]||{k:'n',d:-1};const val=(x,k)=>k==='name'?String(x.key):k==='avg'?(x.n?x.d/x.n:0):k==='pp'?(x.n?x.p/x.n:0):k[0]==='b'?x.b[+k.slice(1)]:x[k];
+  items.sort((a,b)=>{const A=val(a,s.k),B=val(b,s.k);return(A>B?1:A<B?-1:0)*s.d});
+  const T=tot(ROWS.filter(pass)),sh=limit?items.slice(0,limit):items,mx=Math.max(1,...items.map(x=>x.n));
+  const cols=[['name',label],...BL.map((b,i)=>['b'+i,b]),['n','Total'],['p','Pending'],['pp','Pend %'],['avg','Avg delay h'],['l','Lost']];
+  const colmax=BL.map((_,i)=>Math.max(1,...items.map(x=>x.b[i])));
+  const heat=(v,m,i)=>v?`background:color-mix(in srgb,${BC[i]} ${Math.round(8+38*v/m)}%,transparent)`:'';
+  let h=`<table><thead><tr>${cols.map(c=>`<th data-s="${c[0]}">${c[1]}<span class="ar">${s.k===c[0]?(s.d<0?'▼':'▲'):''}</span></th>`).join('')}</tr></thead><tbody>`;
+  sh.forEach(x=>h+=`<tr data-k="${String(x.key).replace(/"/g,'&quot;')}" class="${F[dim].has(x.key)?'sel':''}"><td class="name" title="${x.key}">${x.key}</td>${x.b.map((v,i)=>`<td style="${heat(v,colmax[i],i)}">${fmt(v)}</td>`).join('')}<td><span class="db" style="width:${100*x.n/mx}%"></span><b>${fmt(x.n)}</b></td><td>${fmt(x.p)}</td><td>${pc(x.p,x.n)}</td><td>${f1(x.n?x.d/x.n:NaN)}</td><td>${fmt(x.l)}</td></tr>`);
+  h+=`<tr class="gt"><td>Grand Total${limit&&items.length>limit?` <span class="hint">(all ${items.length})</span>`:''}</td>${T.b.map(v=>`<td>${fmt(v)}</td>`).join('')}<td>${fmt(T.n)}</td><td>${fmt(T.p)}</td><td>${pc(T.p,T.n)}</td><td>${f1(T.n?T.d/T.n:NaN)}</td><td>${fmt(T.l)}</td></tr></tbody></table>`;
+  const el=$('#t_'+id);const sc=el.scrollTop;el.innerHTML=h;el.scrollTop=sc;TB[id]={cols,rows:sh,T};
+  el.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.s;SORT[id]={k,d:SORT[id]&&SORT[id].k===k?-SORT[id].d:(k==='name'?1:-1)};render()});
+  el.querySelectorAll('tbody tr[data-k]').forEach(tr=>tr.onclick=()=>toggle(dim,tr.dataset.k));
+}
+function sellers(){const H=D.hubs,ok=h=>(!F.zone.size||F.zone.has(H.z[h]))&&(!F.gm.size||F.gm.has(H.g[h]))&&(!F.hub.size||F.hub.has(H.name[h]))&&(!F.sat.size||F.sat.has(H.s[h]))&&(!TEXT||(H.name[h]+H.g[h]).toLowerCase().includes(TEXT));
+  const L=D.sellers.filter(s=>ok(s[1])),items=L.map(s=>({key:s[0],hub:H.name[s[1]],gm:H.g[s[1]],n:s[2],p:s[3],a:s[4]}));
+  $('#t_seller').innerHTML=`<table><thead><tr><th>Seller</th><th>Hub</th><th>GM</th><th>Breaches</th><th>Pending</th><th>Avg delay h</th></tr></thead><tbody>${items.map(x=>`<tr><td class="name">${x.key}</td><td class="name" style="text-align:right">${x.hub}</td><td style="text-align:right">${x.gm}</td><td><b>${fmt(x.n)}</b></td><td>${fmt(x.p)}</td><td>${f1(x.a)}</td></tr>`).join('')||'<tr><td colspan=6>No sellers match</td></tr>'}</tbody></table>`;
+  TB.seller={cols:[['k','Seller'],['hub','Hub'],['gm','GM'],['n','Breaches'],['p','Pending'],['a','Avg delay h']],rows:items.map(x=>({key:x.key,hub:x.hub,gm:x.gm,n:x.n,p:x.p,a:x.a})),seller:1}}
+
+/* ---------- export / copy for mail ---------- */
+function plain(id){const t=TB[id];if(t.seller)return[t.cols.map(c=>c[1]),...t.rows.map(r=>[r.key,r.hub,r.gm,r.n,r.p,r.a])];
+  return[t.cols.map(c=>c[1]),...t.rows.map(x=>[x.key,...x.b,x.n,x.p,pc(x.p,x.n),f1(x.n?x.d/x.n:NaN),x.l]),['Grand Total',...t.T.b,t.T.n,t.T.p,pc(t.T.p,t.T.n),f1(t.T.n?t.T.d/t.T.n:NaN),t.T.l]]}
+function csv(id){const a=plain(id).map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const b=new Blob([a],{type:'text/csv'}),u=document.createElement('a');u.href=URL.createObjectURL(b);u.download=`${id}_${D.meta.date}.csv`;u.click()}
+async function mail(id,btn){const a=plain(id),st='border:1px solid #c9d3e0;padding:4px 8px;font:11px Arial;text-align:right';
+  const html=`<table style="border-collapse:collapse"><tr>${a[0].map(h=>`<th style="${st};background:#1f4e79;color:#fff">${h}</th>`).join('')}</tr>${a.slice(1).map((r,i)=>`<tr>${r.map((v,j)=>`<td style="${st};${j?'':'text-align:left;'}${i===a.length-2?'font-weight:bold;background:#e8eef7':''}">${typeof v==='number'?fmt(v):v}</td>`).join('')}</tr>`).join('')}</table>`;
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([a.map(r=>r.join('\t')).join('\n')],{type:'text/plain'})})]);btn.textContent='Copied ✓'}catch(e){btn.textContent='Copy blocked'}setTimeout(()=>btn.textContent='Copy for mail',1500)}
+document.querySelectorAll('.tools[data-t],span[data-t]').forEach(t=>{const id=t.dataset.t;t.innerHTML=`<button>CSV</button><button>Copy for mail</button>`;const[b1,b2]=t.querySelectorAll('button');b1.onclick=e=>{e.stopPropagation();csv(id)};b2.onclick=e=>{e.stopPropagation();mail(id,b2)}});
+
+boot().catch(e=>{document.body.insertAdjacentHTML('afterbegin',`<pre style="padding:20px;color:#c00">Could not load data: ${e}\nServe this folder over http (python -m http.server -d docs) instead of opening the file directly.</pre>`)});
+</script>
+</body>
+</html>

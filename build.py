@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Build dashboard data: data/*.zip (or .csv) -> docs/data/<date>.json + docs/data/index.json.
+Usage: python build.py
+Delay (hours) = (dispatched_to_tc time, or snapshot if still undispatched) - Dispatch_Cut_Off.
+"""
+import glob, io, json, os, re, sys, zipfile
+import numpy as np
+import pandas as pd
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(ROOT, "docs", "data")
+CFG = json.load(open(os.path.join(ROOT, "config.json")))
+MAXBIN = 47  # delays >= 47h share the last bin
+
+
+def read_source(path):
+    if path.endswith(".zip"):
+        with zipfile.ZipFile(path) as z:
+            names = [n for n in z.namelist() if n.lower().endswith(".csv") and not n.startswith("__MACOSX")]
+            if not names:
+                raise SystemExit(f"{path}: no csv inside")
+            with z.open(names[0]) as f:
+                return pd.read_csv(f, low_memory=False)
+    return pd.read_csv(path, low_memory=False)
+
+
+def file_date(path, df):
+    m = re.search(r"(\d{4}-\d{2}-\d{2})", os.path.basename(path))
+    return m.group(1) if m else str(df["origin_date"].iloc[0])
+
+
+def process(path):
+    df = read_source(path)
+    raw = len(df)
+    df = df.drop_duplicates("tracking_id")
+    for c in ("Dispatch_Cut_Off", "mp_dispatched_to_tc_date_time"):
+        df[c] = pd.to_datetime(df[c], errors="coerce")
+    snap = df["mp_dispatched_to_tc_date_time"].max() if CFG["snapshot"] == "auto" else pd.Timestamp(CFG["snapshot"])
+    end = df["mp_dispatched_to_tc_date_time"].fillna(snap)
+    df["dh"] = ((end - df["Dispatch_Cut_Off"]).dt.total_seconds() / 3600).clip(lower=0)
+    df["bin"] = np.minimum(df["dh"].fillna(0).astype(int), MAXBIN)
+    df["pend"] = df["TID_Not_Dispatched"].astype(int)
+    df["lost"] = df["TID_Marked_Lost"].astype(int)
+    df["sat"] = df["Satellite or not"].fillna("Unmapped")
+    df["cut"] = df["Dispatch_Cut_Off"].dt.strftime("%d %b %H:%M")
+    df["cutk"] = df["Dispatch_Cut_Off"].dt.strftime("%Y%m%d%H%M")
+    df["mh"] = df["expected_mh_mdm_name"].fillna("Unmapped")
+
+    hubs = df.groupby("name").agg(z=("Zone", "first"), g=("GM", "first"), s=("sat", "first")).reset_index()
+    hubs = hubs.sort_values("name").reset_index(drop=True)
+    hidx = {n: i for i, n in enumerate(hubs["name"])}
+
+    def dim(col):
+        vals = sorted(df[col].dropna().unique().tolist(), key=str)
+        return vals, {v: i for i, v in enumerate(vals)}
+
+    stv, sti = dim("mp_current_status")
+    ztv, zti = dim("zonetype")
+    mhv, mhi = dim("mh")
+    cuts = df.drop_duplicates("cutk").sort_values("cutk")["cut"].tolist()
+    ci = {v: i for i, v in enumerate(cuts)}
+
+    g = df.groupby(["name", "mp_current_status", "zonetype", "mh", "cut", "pend", "bin"], dropna=False).agg(
+        n=("tracking_id", "size"), l=("lost", "sum"), d=("dh", "sum")).reset_index()
+    rows = {
+        "h": [hidx[x] for x in g["name"]], "st": [sti[x] for x in g["mp_current_status"]],
+        "zt": [zti.get(x, -1) for x in g["zonetype"]], "mh": [mhi[x] for x in g["mh"]],
+        "c": [ci[x] for x in g["cut"]], "p": g["pend"].tolist(), "b": g["bin"].tolist(),
+        "n": g["n"].tolist(), "l": g["l"].tolist(), "d": [round(x, 2) for x in g["d"]],
+    }
+
+    s = df.groupby(["seller_id", "name"]).agg(n=("tracking_id", "size"), p=("pend", "sum"), d=("dh", "mean")).reset_index()
+    s = s.sort_values("n", ascending=False).head(40)
+    sellers = [[r.seller_id, hidx[r.name], int(r.n), int(r.p), round(r.d, 1)] for r in s.itertuples()]
+
+    tot = len(df)
+    summary = {"date": file_date(path, df), "total": tot, "pending": int(df.pend.sum()),
+               "late": int(tot - df.pend.sum()), "lost": int(df.lost.sum()), "avg": round(float(df.dh.mean()), 2)}
+    data = {
+        "meta": {"date": summary["date"], "snapshot": snap.strftime("%Y-%m-%d %H:%M"), "rows_raw": raw,
+                 "rows": tot, "dupes_removed": raw - tot, "edges": CFG["bucket_edges_hours"],
+                 "title": CFG["title"], "top_hubs": CFG["top_hubs"], "source": os.path.basename(path)},
+        "hubs": hubs.to_dict("list"), "status": stv, "zonetype": ztv, "mh": mhv, "cuts": cuts,
+        "rows": rows, "sellers": sellers,
+    }
+    return summary, data
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for f in glob.glob(os.path.join(OUT, "*.json")):
+        os.remove(f)
+    srcs = sorted(glob.glob(os.path.join(ROOT, "data", "*.zip")) + glob.glob(os.path.join(ROOT, "data", "*.csv")))
+    if not srcs:
+        sys.exit("no data/*.zip found")
+    index = {}
+    for p in srcs:
+        summ, data = process(p)
+        index[summ["date"]] = summ  # later file with same date wins
+        json.dump(data, open(os.path.join(OUT, summ["date"] + ".json"), "w"), separators=(",", ":"))
+        print(f"{os.path.basename(p)} -> {summ['date']}.json  {summ['total']} shipments")
+    dates = sorted(index)
+    json.dump({"dates": dates, "latest": dates[-1], "summary": [index[d] for d in dates]},
+              open(os.path.join(OUT, "index.json"), "w"), separators=(",", ":"))
+
+
+if __name__ == "__main__":
+    main()
