@@ -3,24 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dispatch Breach Control Tower</title>
+<title>FM Dispatch Breach</title>
 <script>
 // set theme before paint
 (function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}})();
 </script>
 <style>
 :root{
-  --bg:#eef2f8;--bg2:#e3e9f4;--card:rgba(255,255,255,.86);--card-solid:#fff;--line:#dbe3ef;--ink:#0f172a;--ink2:#475569;--ink3:#8492a6;
-  --head:#1f4e79;--headink:#fff;--accent:#4f46e5;--hover:#f1f5fb;--sel:#e0e7ff;--shadow:0 1px 2px rgba(15,23,42,.05),0 8px 28px rgba(31,78,121,.08);
-  --t-total:linear-gradient(135deg,#1f4e79,#2b6cb0);--t-pend:linear-gradient(135deg,#c55a11,#ea7a2a);--t-late:linear-gradient(135deg,#7030a0,#9b4fd0);--t-lost:linear-gradient(135deg,#b00000,#e03131);
-  --b0:#38bdf8;--b1:#fbbf24;--b2:#f97316;--b3:#dc2626;--b4:#9f1239;--b5:#4c0519;
-  --pend:#ea7a2a;--late:#8b4bc4;--grid:#e5eaf3;
+  --bg:#eceff3;--bg2:#e0e4ea;--card:rgba(255,255,255,.88);--card-solid:#fff;--line:#d6dce5;--ink:#111827;--ink2:#4b5563;--ink3:#8b95a5;
+  --head:#1f2937;--headink:#fff;--accent:#374151;--hover:#f3f4f6;--sel:#fef3c7;--shadow:0 1px 2px rgba(17,24,39,.06),0 8px 26px rgba(17,24,39,.09);
+  --red:#dc2626;--yel:#f5b800;--grn:#16a34a;
+  --t-total:linear-gradient(135deg,#111827,#374151);--t-pend:linear-gradient(135deg,#b91c1c,#ef4444);--t-late:linear-gradient(135deg,#eab308,#fcd34d);--t-lost:linear-gradient(135deg,#15803d,#22c55e);
+  --b0:#22c55e;--b1:#facc15;--b2:#fb923c;--b3:#ef4444;--b4:#b91c1c;--b5:#7f1d1d;
+  --pend:#dc2626;--late:#f5b800;--lost:#16a34a;--grid:#e5e7eb;--wall:#fff;--road:#4b5563;
 }
 [data-theme=dark]{
-  --bg:#070b17;--bg2:#0d1428;--card:rgba(20,28,50,.72);--card-solid:#121a30;--line:#222d4b;--ink:#e8edf8;--ink2:#a2afc9;--ink3:#6b7a9a;
-  --head:#18284a;--headink:#dfe8ff;--accent:#818cf8;--hover:#192443;--sel:#27336b;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 34px rgba(0,0,0,.45);
-  --t-total:linear-gradient(135deg,#1e4a8a,#2f7ae5);--t-pend:linear-gradient(135deg,#b4500d,#f58a34);--t-late:linear-gradient(135deg,#5b2a8a,#a45be0);--t-lost:linear-gradient(135deg,#9b0b0b,#ef4444);
-  --b0:#38bdf8;--b1:#fbbf24;--b2:#fb923c;--b3:#f43f5e;--b4:#e11d48;--b5:#be123c;--pend:#fb923c;--late:#a78bfa;--grid:#1d2744;
+  --bg:#07090d;--bg2:#10141b;--card:rgba(24,29,38,.78);--card-solid:#151a23;--line:#262d3a;--ink:#f1f5f9;--ink2:#a7b0c0;--ink3:#6b7587;
+  --head:#0b0e14;--headink:#f1f5f9;--accent:#fbbf24;--hover:#1c222d;--sel:#3b3210;--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.5);
+  --t-total:linear-gradient(135deg,#0b0e14,#2a3140);--t-pend:linear-gradient(135deg,#991b1b,#f04444);--t-late:linear-gradient(135deg,#d49a00,#fbd038);--t-lost:linear-gradient(135deg,#166534,#2fd46a);
+  --b0:#34d399;--b1:#fde047;--b2:#fb923c;--b3:#f43f5e;--b4:#e11d48;--b5:#be123c;--pend:#ef4444;--late:#fbbf24;--lost:#22c55e;--grid:#222a37;--wall:#1b212c;--road:#2a303b;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -28,9 +29,9 @@ body{margin:0;font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe 
   background:radial-gradient(1200px 600px at 85% -10%,var(--bg2),transparent 60%),var(--bg);min-height:100vh;
   transition:background-color .5s,color .4s;font-variant-numeric:tabular-nums}
 .wrap{max-width:1560px;margin:0 auto;padding:22px 28px 60px;position:relative;z-index:2}
-header{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;padding-right:150px;min-height:150px}
+header{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;padding-right:150px;min-height:64px}
 h1{margin:0;font-size:28px;letter-spacing:-.02em;font-weight:800}
-h1 span{background:linear-gradient(90deg,var(--accent),#ea7a2a);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span{background:linear-gradient(90deg,#ef4444,#f5b800 55%,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--ink2);font-size:13px;margin-top:4px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .pill{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--ink2)}
 .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e88;animation:pulse 2s infinite}
@@ -47,11 +48,12 @@ input:focus,select:focus{border-color:var(--accent)}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .kpi{border-radius:16px;padding:18px 20px;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;border:2px solid transparent}
 .kpi:hover{transform:translateY(-3px)}.kpi.on{border-color:#fff;box-shadow:0 0 0 3px var(--accent),var(--shadow)}
+.kpi.k1::before{content:"";position:absolute;right:16px;top:14px;width:62px;height:18px;background:radial-gradient(circle at 9px 9px,#ef4444 7px,transparent 8px),radial-gradient(circle at 31px 9px,#f5b800 7px,transparent 8px),radial-gradient(circle at 53px 9px,#22c55e 7px,transparent 8px)}
 .kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:#fff2}
 .kpi .v{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .kpi .l{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.85;font-weight:600}
 .kpi .s{font-size:12px;opacity:.9;margin-top:4px}
-.k1{background:var(--t-total)}.k2{background:var(--t-pend)}.k3{background:var(--t-late)}.k4{background:var(--t-lost)}
+.k1{background:var(--t-total)}.k2{background:var(--t-pend)}.k3{background:var(--t-late);color:#3b2f00}.k4{background:var(--t-lost)}
 .minis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0}
 .mini{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
 .mini .l{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em}.mini .v{font-size:22px;font-weight:700;margin-top:2px}
@@ -63,8 +65,8 @@ input:focus,select:focus{border-color:var(--accent)}
 .tools{display:flex;gap:6px}.tools button{padding:2px 8px;font-size:11px;border-radius:8px}
 .insights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .ins{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--hover);border:1px solid var(--line);font-size:13px}
-.ins .ic{font-size:18px;line-height:1.2}.ins b{color:var(--accent)}
-.ins.bad{border-left:4px solid #ef4444}.ins.warn{border-left:4px solid #f59e0b}.ins.ok{border-left:4px solid #22c55e}.ins.info{border-left:4px solid var(--accent)}
+.ins .ic{font-size:18px;line-height:1.2}.ins b{color:var(--ink);background:linear-gradient(transparent 62%,#fde68a88 0)}[data-theme=dark] .ins b{background:none;color:#fbbf24}
+.ins.bad{border-left:4px solid #ef4444}.ins.warn{border-left:4px solid #f5b800}.ins.ok{border-left:4px solid #22c55e}.ins.info{border-left:4px solid var(--ink3)}
 svg text{fill:var(--ink2);font-size:11px;font-family:inherit}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -76,13 +78,43 @@ th:hover{filter:brightness(1.2)}th .ar{opacity:.7;font-size:10px;margin-left:3px
 td{padding:6px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;position:relative}
 tbody tr{cursor:pointer;transition:background .12s}tbody tr:hover{background:var(--hover)}tbody tr.sel{background:var(--sel)}
 tr.gt td{font-weight:700;background:var(--hover);position:sticky;bottom:0;border-top:2px solid var(--head);cursor:default}
-td.name{max-width:300px;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+td.lostc{color:var(--lost);font-weight:700}td.name{max-width:300px;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 td .db{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.13;pointer-events:none}
 .sec{margin:26px 0 10px;font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:10px}
 .sec::after{content:"";flex:1;height:1px;background:var(--line)}
 #tip{position:fixed;pointer-events:none;z-index:99;background:#0f172a;color:#fff;padding:7px 10px;border-radius:9px;font-size:12px;opacity:0;transition:opacity .12s;max-width:280px;box-shadow:0 8px 24px #0006;line-height:1.5}
 .rect{transition:opacity .15s}.rect:hover{opacity:.78}
 footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
+
+/* banner */
+#scene{width:100%;height:auto;display:block;margin:0 0 4px;overflow:visible}
+#scene .wall{fill:var(--wall);stroke:var(--ink3);stroke-width:1.5}
+#scene .roof{fill:var(--head)}
+#scene .bay{fill:var(--bg2);stroke:var(--ink3)}
+#scene .rd{fill:var(--road)}
+#scene .dash{stroke:#fff;stroke-width:2.5;stroke-dasharray:16 14;opacity:.75;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-30}}
+#scene text{font-family:inherit}
+.pk-r{fill:#ef4444;stroke:#7f1d1d;stroke-width:.8;transform-box:fill-box;transform-origin:center bottom;animation:wob 2.2s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg) translateY(-1px)}}
+.pk-y{fill:#facc15;stroke:#854d0e;stroke-width:.8}
+.drive{animation:drive 11s linear infinite;opacity:0}
+.d2{animation-delay:-7.3s}.d3{animation-delay:-3.7s}
+@keyframes drive{0%{transform:translateX(0);opacity:0}5%{opacity:1}92%{opacity:1}100%{transform:translateX(780px);opacity:0}}
+.bump{animation:bump .45s ease-in-out infinite}
+@keyframes bump{50%{transform:translateY(-1.5px)}}
+.idle{animation:idle 1.1s ease-in-out infinite}
+@keyframes idle{50%{transform:translate(.6px,-1px)}}
+.puff{fill:var(--ink3);opacity:0;animation:puff 2s ease-out infinite}
+@keyframes puff{0%{opacity:.7;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(-18px,-18px) scale(1.6)}}
+.L{opacity:.18}.Lr{animation:lr 8s infinite}.Ly{animation:ly 8s infinite}.Lg{animation:lg 8s infinite}
+@keyframes lr{0%,72%{opacity:1}74%,100%{opacity:.18}}
+@keyframes ly{0%,72%{opacity:.18}74%,84%{opacity:1}86%,100%{opacity:.18}}
+@keyframes lg{0%,84%{opacity:.18}86%,92%{opacity:1}94%,100%{opacity:.18}}
+.stop{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.35}}
+#cap{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:2px 0 6px;padding-right:130px}
+#cap b{color:var(--ink)}#cap i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media (prefers-reduced-motion:reduce){#scene *{animation:none!important}}
 /* lamp */
 #lampbox{position:fixed;top:0;right:22px;width:110px;z-index:50;user-select:none}
 #lamp{width:70px;height:172px;margin-left:20px;cursor:pointer;overflow:visible;display:block}
@@ -119,9 +151,35 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 </div>
 
 <div class="wrap">
+<svg id="scene" viewBox="0 0 1200 135" role="img" aria-label="Animation: parcels waiting in warehouse while tempos leave on route">
+ <defs><g id="tempo"><rect x="0" y="-24" width="46" height="21" rx="3" fill="#f5b800" stroke="#0005"/><path d="M46 -24h13l9 12v9h-22z" fill="#f5b800" stroke="#0005"/><path d="M52 -21h6l5 8h-11z" fill="#cfe9ff"/><circle cx="12" cy="-3" r="6" fill="#111"/><circle cx="57" cy="-3" r="6" fill="#111"/><circle cx="12" cy="-3" r="2" fill="#aaa"/><circle cx="57" cy="-3" r="2" fill="#aaa"/></g></defs>
+ <!-- road -->
+ <rect class="rd" x="0" y="112" width="1200" height="22" rx="4"/><line class="dash" x1="0" x2="1200" y1="123" y2="123"/>
+ <!-- warehouse -->
+ <rect class="wall" x="18" y="34" width="310" height="78"/><path class="roof" d="M10 34L173 8L336 34Z"/>
+ <text x="173" y="29" text-anchor="middle" fill="#fff" style="font-size:12px;font-weight:800;letter-spacing:.3em">WAREHOUSE</text>
+ <rect class="bay" x="34" y="46" width="170" height="66"/><g id="whbox"></g>
+ <rect class="bay" x="222" y="62" width="48" height="50"/><rect class="bay" x="278" y="62" width="40" height="50"/>
+ <text x="119" y="43" text-anchor="middle" style="font-size:9px;font-weight:700;fill:var(--pend)" class="stop">⏳ NOT DISPATCHED</text>
+ <!-- parked tempo (pending) -->
+ <g transform="translate(224,112)"><g class="idle"><use href="#tempo"/><rect class="pk-r" x="4" y="-35" width="11" height="11"/><rect class="pk-r" x="17" y="-35" width="11" height="11" style="animation-delay:-.7s"/><rect class="pk-r" x="30" y="-35" width="11" height="11" style="animation-delay:-1.4s"/><rect class="pk-r" x="10" y="-46" width="11" height="11" style="animation-delay:-.3s"/><rect class="pk-r" x="23" y="-46" width="11" height="11" style="animation-delay:-1s"/></g>
+  <circle class="puff" cx="-2" cy="-6" r="4"/><circle class="puff" cx="-2" cy="-6" r="4" style="animation-delay:-1s"/></g>
+ <!-- traffic light -->
+ <rect x="352" y="60" width="5" height="52" fill="#4b5563"/><rect x="342" y="12" width="25" height="52" rx="6" fill="#111827" stroke="#374151"/>
+ <circle class="Lr" cx="354.5" cy="24" r="6.5" fill="#ef4444"/><circle class="Ly" cx="354.5" cy="38" r="6.5" fill="#facc15"/><circle class="Lg" cx="354.5" cy="52" r="6.5" fill="#22c55e"/>
+ <!-- route tempos (late, shipped) -->
+ <g transform="translate(380,114)"><g class="drive"><g class="bump"><use href="#tempo"/><rect class="pk-y" x="6" y="-35" width="11" height="11"/><rect class="pk-y" x="20" y="-35" width="11" height="11"/><rect class="pk-y" x="33" y="-35" width="11" height="11"/></g></g></g>
+ <g transform="translate(380,114)"><g class="drive d2"><g class="bump"><use href="#tempo"/><rect class="pk-y" x="8" y="-35" width="11" height="11"/><rect class="pk-y" x="22" y="-35" width="11" height="11"/></g></g></g>
+ <g transform="translate(380,114)"><g class="drive d3"><g class="bump"><use href="#tempo"/><rect class="pk-y" x="14" y="-35" width="11" height="11"/></g></g></g>
+ <!-- route destinations -->
+ <g fill="#16a34a"><path d="M1090 80a11 11 0 1 1 22 0c0 9-11 22-11 22s-11-13-11-22z"/><path d="M1000 84a9 9 0 1 1 18 0c0 7-9 18-9 18s-9-11-9-18z"/><path d="M910 88a8 8 0 1 1 16 0c0 6-8 15-8 15s-8-9-8-15z"/></g>
+ <g fill="#fff"><circle cx="1101" cy="80" r="4"/><circle cx="1009" cy="84" r="3.5"/><circle cx="918" cy="88" r="3"/></g>
+ <text x="430" y="70" style="font-size:11px;font-weight:700;fill:var(--late)">→ ON ROUTE</text>
+</svg>
+<div id="cap"></div>
 <header>
   <div>
-    <h1>🚚 <span id="ttl">Dispatch Breach Control Tower</span></h1>
+    <h1>🚚 <span id="ttl">FM Dispatch Breach</span></h1>
     <div class="sub">
       <span class="pill"><span class="dot"></span>Live from latest commit</span>
       <span id="metaline"></span>
@@ -206,7 +264,7 @@ async function load(date){
   const H=D.hubs,R=D.rows;ROWS=[];
   for(let i=0;i<R.n.length;i++){const h=R.h[i],b=R.b[i];let k=0;while(k<e.length&&b>=e[k])k++;
     ROWS.push({hi:h,hub:H.name[h],zone:H.z[h],gm:H.g[h],sat:H.s[h],st:D.status[R.st[i]],zt:R.zt[i]<0?'n/a':D.zonetype[R.zt[i]],mh:D.mh[R.mh[i]],cut:D.cuts[R.c[i]],p:R.p[i],state:R.p[i],bin:b,k,n:R.n[i],l:R.l[i],d:R.d[i]})}
-  $('#ttl').textContent=D.meta.title;document.title=D.meta.title;
+  document.title='FM Dispatch Breach';
   $('#metaline').innerHTML=`Report <b>${D.meta.date}</b> · snapshot <b>${D.meta.snapshot}</b> · source <code>${D.meta.source}</code>`;
   $('#foot').textContent=`${fmt(D.meta.rows)} unique shipments (${fmt(D.meta.dupes_removed)} duplicate tracking IDs removed from ${fmt(D.meta.rows_raw)} rows) · delay = dispatch time (or snapshot if still pending) − dispatch cut-off · rebuilt automatically on every commit of data/*.zip`;
   render();
@@ -223,7 +281,7 @@ function toggle(dim,v){const s=F[dim];s.has(v)?s.delete(v):s.add(v);render()}
 /* ---------- render ---------- */
 function render(){
   const rows=ROWS.filter(pass),T=tot(rows);
-  chips();kpis(T);minis(rows,T);insights(rows,T);
+  chips();scene(T);kpis(T);minis(rows,T);insights(rows,T);
   donut(T);hist(rows);trend();
   hstack('#c_zone',agg(r=>r.zone,rows).sort((a,b)=>b.n-a.n),'zone');
   cuts(rows);hstack('#c_status',agg(r=>r.st,rows).sort((a,b)=>b.n-a.n),'st');
@@ -233,6 +291,12 @@ function render(){
   $('#lg_b').innerHTML=BL.map((b,i)=>`<span><i style="background:${BC[i]}"></i>${b}</span>`).join('');
   $('#lg_hist').innerHTML=`<span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Dispatched late</span>`;
 }
+
+function scene(T){const g=$('#whbox'),cols=10,rows=5,cap=cols*rows,fill=T.n?Math.max(T.p?1:0,Math.round(cap*T.p/T.n)):0;let h='';
+  for(let i=0;i<cap;i++){const c=i%cols,r=Math.floor(i/cols),x=38+c*16.6,y=107-(r+1)*12.6;
+    h+=i<fill?`<rect class="pk-r" x="${x}" y="${y}" width="14" height="11" style="animation-delay:-${((i*37)%22)/10}s"/>`:`<rect x="${x}" y="${y}" width="14" height="11" fill="none" stroke="var(--line)" stroke-dasharray="2 2"/>`}
+  g.innerHTML=h;
+  $('#cap').innerHTML=`<span><i style="background:var(--pend)"></i><b>${fmt(T.p)}</b> parcels still waiting in warehouse — not on route yet</span><span><i style="background:var(--late)"></i><b>${fmt(T.n-T.p)}</b> left late</span><span><i style="background:var(--lost)"></i><b>${fmt(T.l)}</b> marked lost</span>`}
 function chips(){const el=$('#chips');let h='';for(const k in F)for(const v of F[k])h+=`<span class="chip"><b>${FLAB[k]}</b> ${k==='state'?(v?'Pending':'Dispatched late'):v}<i data-k="${k}" data-v="${v}">×</i></span>`;
   el.innerHTML=h||'<span class="hint">Click any KPI tile, table row or chart bar to cross-filter the whole dashboard</span>';
   el.querySelectorAll('i').forEach(i=>i.onclick=()=>{F[i.dataset.k].delete(i.dataset.k==='state'?+i.dataset.v:i.dataset.v);render()})}
@@ -316,7 +380,7 @@ function table(id,label,items,dim,limit){
   const colmax=BL.map((_,i)=>Math.max(1,...items.map(x=>x.b[i])));
   const heat=(v,m,i)=>v?`background:color-mix(in srgb,${BC[i]} ${Math.round(8+38*v/m)}%,transparent)`:'';
   let h=`<table><thead><tr>${cols.map(c=>`<th data-s="${c[0]}">${c[1]}<span class="ar">${s.k===c[0]?(s.d<0?'▼':'▲'):''}</span></th>`).join('')}</tr></thead><tbody>`;
-  sh.forEach(x=>h+=`<tr data-k="${String(x.key).replace(/"/g,'&quot;')}" class="${F[dim].has(x.key)?'sel':''}"><td class="name" title="${x.key}">${x.key}</td>${x.b.map((v,i)=>`<td style="${heat(v,colmax[i],i)}">${fmt(v)}</td>`).join('')}<td><span class="db" style="width:${100*x.n/mx}%"></span><b>${fmt(x.n)}</b></td><td>${fmt(x.p)}</td><td>${pc(x.p,x.n)}</td><td>${f1(x.n?x.d/x.n:NaN)}</td><td>${fmt(x.l)}</td></tr>`);
+  sh.forEach(x=>h+=`<tr data-k="${String(x.key).replace(/"/g,'&quot;')}" class="${F[dim].has(x.key)?'sel':''}"><td class="name" title="${x.key}">${x.key}</td>${x.b.map((v,i)=>`<td style="${heat(v,colmax[i],i)}">${fmt(v)}</td>`).join('')}<td><span class="db" style="width:${100*x.n/mx}%"></span><b>${fmt(x.n)}</b></td><td>${fmt(x.p)}</td><td>${pc(x.p,x.n)}</td><td>${f1(x.n?x.d/x.n:NaN)}</td><td class="lostc">${fmt(x.l)}</td></tr>`);
   h+=`<tr class="gt"><td>Grand Total${limit&&items.length>limit?` <span class="hint">(all ${items.length})</span>`:''}</td>${T.b.map(v=>`<td>${fmt(v)}</td>`).join('')}<td>${fmt(T.n)}</td><td>${fmt(T.p)}</td><td>${pc(T.p,T.n)}</td><td>${f1(T.n?T.d/T.n:NaN)}</td><td>${fmt(T.l)}</td></tr></tbody></table>`;
   const el=$('#t_'+id);const sc=el.scrollTop;el.innerHTML=h;el.scrollTop=sc;TB[id]={cols,rows:sh,T};
   el.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.s;SORT[id]={k,d:SORT[id]&&SORT[id].k===k?-SORT[id].d:(k==='name'?1:-1)};render()});
