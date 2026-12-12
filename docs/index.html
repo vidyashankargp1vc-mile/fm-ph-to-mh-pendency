@@ -86,6 +86,15 @@ td .db{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:
 .rect{transition:opacity .15s}.rect:hover{opacity:.78}
 footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 
+/* developer badge */
+.devbadge{position:fixed;top:16px;right:150px;z-index:49;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:16px;backdrop-filter:blur(8px);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);line-height:1.25;text-align:right;flex-direction:row-reverse}
+.devbadge .dd{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e88;animation:pulse 2s infinite;flex:none}
+.devbadge .t{font-size:11px;font-weight:500;color:var(--ink3);margin-right:2px}
+.devbadge .n{font-size:13px;font-weight:800;color:var(--ink)}
+.devbadge .n .em{display:inline-block;transition:transform .2s}.devbadge:hover .n .em{transform:scale(1.25) rotate(-8deg)}
+.devbadge .team{font-size:10.5px;color:var(--ink2);font-weight:600}
+@media(max-width:700px){.devbadge{display:none}}
+@media print{.devbadge{position:static}}
 /* banner */
 #scene{width:100%;height:auto;display:block;margin:0 0 4px;overflow:visible}
 #scene .wall{fill:var(--wall);stroke:var(--ink3);stroke-width:1.5}
@@ -185,8 +194,15 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
       <span id="metaline"></span>
     </div>
   </div>
-  <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
-    <label class="hint" for="dsel">Report date</label><select id="dsel"></select>
+  <div style="margin-left:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <div class="devbadge" title="Developed by Vidya, FM Central Team">
+      <span class="dd"></span>
+      <div>
+        <div class="n"><span class="t">Developed by</span> Vidya <span class="em">💻</span></div>
+        <div class="team">- FM Central Team</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center"><label class="hint" for="dsel">Report date</label><select id="dsel"></select></div>
   </div>
 </header>
 
