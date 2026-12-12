@@ -199,6 +199,15 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <div class="kpis" id="kpis"></div>
 <div class="minis" id="minis"></div>
 
+<div class="sec">Raw data</div>
+<div class="card" id="rawcard">
+  <h3><span>7. Shipment-level raw data <span class="hint" id="rawcount"></span></span><span class="tools"><button id="rawtog" aria-expanded="false">▶ Show raw data</button></span></h3>
+  <div id="rawbody" style="display:none">
+    <div class="d">Follows every filter above. Click a header to sort. Delay = hours past dispatch cut-off.</div>
+    <div class="tools" style="margin-bottom:8px;align-items:center"><button id="rawcsv">Download filtered CSV</button><span style="flex:1"></span><button id="rawprev">‹ Prev</button><span class="hint" id="rawpg"></span><button id="rawnext">Next ›</button></div>
+    <div class="tw" id="t_raw" style="max-height:640px"></div>
+  </div>
+</div>
 <div class="sec">Insights</div>
 <div class="insights" id="insights"></div>
 
@@ -209,13 +218,13 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
   <div class="card"><h3>Trend by report date</h3><div class="d">Commit more daily zips to grow this</div><div id="c_trend"></div></div>
 </div>
 <div class="grid g3">
-  <div class="card"><h3>Zone × delay bucket</h3><div class="d">Click a bar to filter</div><div id="c_zone"></div><div class="legend" id="lg_b"></div></div>
+  <div class="card"><h3>Zone × delay bucket</h3><div class="d">Click a bar to filter</div><div id="c_zone"></div><div class="legend lgb"></div></div>
   <div class="card"><h3>Cut-off slot</h3><div class="d">Breaches by dispatch cut-off time</div><div id="c_cut"></div><div class="legend"><span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Dispatched late</span></div></div>
-  <div class="card"><h3>Current status</h3><div class="d">Where shipments sit right now</div><div id="c_status"></div></div>
+  <div class="card"><h3>Current status</h3><div class="d">Where shipments sit right now</div><div id="c_status"></div><div class="legend lgb"></div></div>
 </div>
 <div class="grid g2">
-  <div class="card"><h3>Zone-type (B1…B10, zonal)</h3><div class="d">By delay bucket</div><div id="c_zt"></div></div>
-  <div class="card"><h3>Satellite vs non-satellite</h3><div class="d">By delay bucket</div><div id="c_sat"></div></div>
+  <div class="card"><h3>Zone-type (B1…B10, zonal)</h3><div class="d">By delay bucket</div><div id="c_zt"></div><div class="legend lgb"></div></div>
+  <div class="card"><h3>Satellite vs non-satellite</h3><div class="d">By delay bucket</div><div id="c_sat"></div><div class="legend lgb"></div></div>
 </div>
 
 <div class="sec">Detail tables (same cuts as the daily mail)</div>
@@ -226,15 +235,6 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <div class="grid g2"><div class="card"><h3>5. Mother-hub wise <span class="tools" data-t="mh"></span></h3><div class="tw" id="t_mh"></div></div>
 <div class="card"><h3>6. Top sellers <span class="tools" data-t="seller"></span></h3><div class="d">Top 40 sellers overall, filtered by hub/zone/GM selections</div><div class="tw" id="t_seller"></div></div></div>
 
-<div class="sec">Raw data</div>
-<div class="card" id="rawcard">
-  <h3><span>7. Shipment-level raw data <span class="hint" id="rawcount"></span></span><span class="tools"><button id="rawtog" aria-expanded="false">▶ Show raw data</button></span></h3>
-  <div id="rawbody" style="display:none">
-    <div class="d">Follows every filter above. Click a header to sort. Delay = hours past dispatch cut-off.</div>
-    <div class="tools" style="margin-bottom:8px;align-items:center"><button id="rawcsv">Download filtered CSV</button><span style="flex:1"></span><button id="rawprev">‹ Prev</button><span class="hint" id="rawpg"></span><button id="rawnext">Next ›</button></div>
-    <div class="tw" id="t_raw" style="max-height:640px"></div>
-  </div>
-</div>
 <footer id="foot"></footer>
 </div>
 <div id="tip"></div>
@@ -298,7 +298,7 @@ function render(){
   hstack('#c_zt',agg(r=>r.zt,rows).sort((a,b)=>b.n-a.n),'zt');hstack('#c_sat',agg(r=>r.sat,rows).sort((a,b)=>b.n-a.n),'sat');
   table('status','Status',agg(r=>r.st,rows),'st');table('zone','Zone',agg(r=>r.zone,rows),'zone');table('gm','GM',agg(r=>r.gm,rows),'gm');
   table('hub','Hub',agg(r=>r.hub,rows),'hub',+$('#topn').value);table('mh','Mother hub',agg(r=>r.mh,rows),'mh',15);sellers();
-  $('#lg_b').innerHTML=BL.map((b,i)=>`<span><i style="background:${BC[i]}"></i>${b}</span>`).join('');
+  document.querySelectorAll('.lgb').forEach(e=>e.innerHTML='<span class="hint">Hours past cut-off:</span>'+BL.map((b,i)=>`<span><i style="background:${BC[i]}"></i>${b}</span>`).join(''));
   if($('#rawbody').style.display!=='none'&&RAW){RPAGE=0;rawRender()}
   $('#lg_hist').innerHTML=`<span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Dispatched late</span>`;
 }
@@ -344,11 +344,12 @@ function insights(rows,T){
   $('#insights').innerHTML=out.join('')}
 
 /* ---------- charts ---------- */
-const NS='http://www.w3.org/2000/svg';
+const NS='http://www.w3.org/2000/svg';const cf=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(Math.round(n));const LT=k=>k<2?'#111827':'#fff';
 function donut(T){const el=$('#c_donut'),parts=[['Pending',T.p,'var(--pend)',1],['Dispatched late',T.n-T.p,'var(--late)',0]],R=78,r=52,cx=100,cy=100;let a0=-Math.PI/2,s='';
   parts.forEach(p=>{if(!T.n||!p[1])return;const fr=p[1]/T.n,a1=a0+fr*2*Math.PI-(fr>.999?.001:0),big=fr>.5?1:0,P=(a,rad)=>[cx+rad*Math.cos(a),cy+rad*Math.sin(a)];
     const [x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[x2,y2]=P(a1,r),[x3,y3]=P(a0,r);
-    s+=`<path class="rect" style="cursor:pointer" data-s="${p[3]}" data-tip="<b>${p[0]}</b><br>${fmt(p[1])} · ${pc(p[1],T.n)}" fill="${p[2]}" d="M${x0} ${y0}A${R} ${R} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${big} 0 ${x3} ${y3}Z"/>`;a0=a1});
+    const [lx,ly]=P((a0+a1)/2,(R+r)/2),lab=fr>.05?`<text x="${lx}" y="${ly+3.5}" text-anchor="middle" style="font-size:11px;font-weight:800;fill:${p[3]?'#fff':'#111827'};pointer-events:none">${(fr*100).toFixed(0)}%</text>`:'';
+    s+=`<path class="rect" style="cursor:pointer" data-s="${p[3]}" data-tip="<b>${p[0]}</b><br>${fmt(p[1])} · ${pc(p[1],T.n)}" fill="${p[2]}" d="M${x0} ${y0}A${R} ${R} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${big} 0 ${x3} ${y3}Z"/>`+lab;a0=a1});
   el.innerHTML=`<svg viewBox="0 0 200 200" style="max-width:240px;margin:auto;display:block">${s}<text x="100" y="98" text-anchor="middle" style="font-size:22px;font-weight:800;fill:var(--ink)">${fmt(T.n)}</text><text x="100" y="116" text-anchor="middle">breaches</text></svg>
   <div class="legend" style="justify-content:center"><span><i style="background:var(--pend)"></i>Pending ${pc(T.p,T.n)}</span><span><i style="background:var(--late)"></i>Dispatched late ${pc(T.n-T.p,T.n)}</span></div>`;
   el.querySelectorAll('path').forEach(p=>p.onclick=()=>toggle('state',+p.dataset.s))}
@@ -358,6 +359,7 @@ function hist(rows){const W=620,H=260,pad={l:40,r:8,t:10,b:28},nb=48,pnd=new Arr
   let mx=Math.max(1,...pnd.map((v,i)=>v+lat[i]));const top=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));mx=top;const bw=(W-pad.l-pad.r)/nb;let s=axis(mx,H,pad,W);
   for(let i=0;i<nb;i++){const x=pad.l+i*bw,hh=H-pad.t-pad.b,hp=hh*pnd[i]/mx,hl=hh*lat[i]/mx;
     s+=`<g class="rect" data-tip="<b>${i}–${i+1}${i===47?'+':''} h</b><br>Pending: ${fmt(pnd[i])}<br>Late: ${fmt(lat[i])}"><rect x="${x+.5}" y="${H-pad.b-hp-hl}" width="${bw-1}" height="${hl}" fill="var(--late)"/><rect x="${x+.5}" y="${H-pad.b-hp}" width="${bw-1}" height="${hp}" fill="var(--pend)"/><rect x="${x}" y="${pad.t}" width="${bw}" height="${hh}" fill="transparent"/></g>`;
+    if(pnd[i]+lat[i]>=mx*.2)s+=`<text x="${x+bw/2}" y="${H-pad.b-hp-hl-3}" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:var(--ink)">${cf(pnd[i]+lat[i])}</text>`;
     if(i%6===0)s+=`<text x="${x}" y="${H-10}">${i}h</text>`}
   D.meta.edges.forEach(e=>{const x=pad.l+e*bw;s+=`<line x1="${x}" x2="${x}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--ink3)" stroke-dasharray="4 3"/>`});
   $('#c_hist').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`}
@@ -365,19 +367,20 @@ function trend(){const S=IDX.summary,W=420,H=250,pad={l:40,r:14,t:14,b:30};let m
   const X=i=>S.length===1?W/2:pad.l+(W-pad.l-pad.r)*i/(S.length-1),Y=v=>pad.t+(H-pad.t-pad.b)*(1-v/mx);
   [['total','var(--accent)','Total'],['pending','var(--pend)','Pending'],['late','var(--late)','Late']].forEach(([k,c,n])=>{
     if(S.length>1)s+=`<polyline fill="none" stroke="${c}" stroke-width="2.4" points="${S.map((x,i)=>X(i)+','+Y(x[k])).join(' ')}"/>`;
-    S.forEach((x,i)=>s+=`<circle class="rect" cx="${X(i)}" cy="${Y(x[k])}" r="${x.date===D.meta.date?6:4}" fill="${c}" stroke="var(--card-solid)" stroke-width="2" data-tip="<b>${x.date}</b><br>${n}: ${fmt(x[k])}"/>`)});
+    S.forEach((x,i)=>s+=`<circle class="rect" cx="${X(i)}" cy="${Y(x[k])}" r="${x.date===D.meta.date?6:4}" fill="${c}" stroke="var(--card-solid)" stroke-width="2" data-tip="<b>${x.date}</b><br>${n}: ${fmt(x[k])}"/><text x="${X(i)+9}" y="${Y(x[k])+4}" style="font-size:10px;font-weight:700;fill:var(--ink)">${cf(x[k])}</text>`)});
   S.forEach((x,i)=>{if(S.length<8||i%Math.ceil(S.length/6)===0)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${x.date.slice(5)}</text>`});
   $('#c_trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg><div class="legend"><span><i style="background:var(--accent)"></i>Total</span><span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Late</span></div>`}
-function hstack(sel,items,dim){const el=$(sel),W=420,rh=26,H=Math.max(60,items.length*rh+6),lw=96,mx=Math.max(1,...items.map(x=>x.n));let s='';
+function hstack(sel,items,dim){const el=$(sel),W=420,rh=26,H=Math.max(60,items.length*rh+6),lw=118,mx=Math.max(1,...items.map(x=>x.n));let s='';
   items.slice(0,14).forEach((it,i)=>{const y=i*rh+4;let x=lw;const sc=(W-lw-52)/mx;
-    s+=`<g style="cursor:pointer" data-k="${it.key}"><text x="${lw-6}" y="${y+14}" text-anchor="end" ${F[dim].has(it.key)?'style="font-weight:800;fill:var(--accent)"':''}>${String(it.key).slice(0,16)}</text>`;
-    it.b.forEach((v,k)=>{if(!v)return;const w=v*sc;s+=`<rect class="rect" x="${x}" y="${y}" width="${w}" height="18" rx="3" fill="${BC[k]}" data-tip="<b>${it.key}</b> · ${BL[k]}<br>${fmt(v)} (${pc(v,it.n)})"/>`;x+=w});
+    s+=`<g style="cursor:pointer" data-k="${it.key}"><text x="${lw-6}" y="${y+14}" text-anchor="end" ${F[dim].has(it.key)?'style="font-weight:800;fill:var(--accent)"':''}>${String(it.key).slice(0,20)}</text>`;
+    it.b.forEach((v,k)=>{if(!v)return;const w=v*sc;s+=`<rect class="rect" x="${x}" y="${y}" width="${w}" height="18" rx="3" fill="${BC[k]}" data-tip="<b>${it.key}</b> · ${BL[k]}<br>${fmt(v)} (${pc(v,it.n)})"/>`;if(w>24)s+=`<text x="${x+w/2}" y="${y+13}" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:${LT(k)};pointer-events:none">${cf(v)}</text>`;x+=w});
     s+=`<text x="${x+5}" y="${y+14}">${fmt(it.n)}</text><rect x="0" y="${y-2}" width="${W}" height="${rh-4}" fill="transparent"/></g>`});
   el.innerHTML=`<svg viewBox="0 0 ${W} ${Math.min(items.length,14)*rh+6}">${s}</svg>`;el.querySelectorAll('g[data-k]').forEach(g=>g.onclick=()=>toggle(dim,g.dataset.k))}
-function cuts(rows){const el=$('#c_cut'),W=420,H=240,pad={l:38,r:6,t:10,b:44},it=D.cuts.map(c=>({c,p:0,l:0}));const ix=Object.fromEntries(D.cuts.map((c,i)=>[c,i]));rows.forEach(r=>it[ix[r.cut]][r.p?'p':'l']+=r.n);
+function cuts(rows){const el=$('#c_cut'),W=420,H=240,pad={l:38,r:6,t:34,b:44},it=D.cuts.map(c=>({c,p:0,l:0}));const ix=Object.fromEntries(D.cuts.map((c,i)=>[c,i]));rows.forEach(r=>it[ix[r.cut]][r.p?'p':'l']+=r.n);
   let mx=Math.max(1,...it.map(x=>x.p+x.l));mx=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));const bw=(W-pad.l-pad.r)/it.length;let s=axis(mx,H,pad,W);
   it.forEach((x,i)=>{const hh=H-pad.t-pad.b,hp=hh*x.p/mx,hl=hh*x.l/mx,X=pad.l+i*bw;
     s+=`<g class="rect" style="cursor:pointer" data-c="${x.c}" data-tip="<b>${x.c}</b><br>Pending: ${fmt(x.p)}<br>Late: ${fmt(x.l)}"><rect x="${X+1}" y="${H-pad.b-hp-hl}" width="${Math.max(1,bw-2)}" height="${hl}" fill="var(--late)"/><rect x="${X+1}" y="${H-pad.b-hp}" width="${Math.max(1,bw-2)}" height="${hp}" fill="var(--pend)"/><rect x="${X}" y="${pad.t}" width="${bw}" height="${hh}" fill="transparent"/></g>`;
+    if(x.p+x.l>0)s+=`<text transform="translate(${X+bw/2+3},${H-pad.b-hp-hl-3}) rotate(-90)" style="font-size:9px;font-weight:700;fill:var(--ink)">${cf(x.p+x.l)}</text>`;
     if(it.length<=14||i%2===0)s+=`<text transform="translate(${X+bw/2},${H-pad.b+8}) rotate(60)" text-anchor="start" style="font-size:9px">${x.c.slice(0,2)+'·'+x.c.slice(7)}</text>`});
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;el.querySelectorAll('g[data-c]').forEach(g=>g.onclick=()=>toggle('cut',g.dataset.c))}
 
