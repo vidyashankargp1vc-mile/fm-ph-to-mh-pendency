@@ -226,6 +226,15 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <div class="grid g2"><div class="card"><h3>5. Mother-hub wise <span class="tools" data-t="mh"></span></h3><div class="tw" id="t_mh"></div></div>
 <div class="card"><h3>6. Top sellers <span class="tools" data-t="seller"></span></h3><div class="d">Top 40 sellers overall, filtered by hub/zone/GM selections</div><div class="tw" id="t_seller"></div></div></div>
 
+<div class="sec">Raw data</div>
+<div class="card" id="rawcard">
+  <h3><span>7. Shipment-level raw data <span class="hint" id="rawcount"></span></span><span class="tools"><button id="rawtog" aria-expanded="false">▶ Show raw data</button></span></h3>
+  <div id="rawbody" style="display:none">
+    <div class="d">Follows every filter above. Click a header to sort. Delay = hours past dispatch cut-off.</div>
+    <div class="tools" style="margin-bottom:8px;align-items:center"><button id="rawcsv">Download filtered CSV</button><span style="flex:1"></span><button id="rawprev">‹ Prev</button><span class="hint" id="rawpg"></span><button id="rawnext">Next ›</button></div>
+    <div class="tw" id="t_raw" style="max-height:640px"></div>
+  </div>
+</div>
 <footer id="foot"></footer>
 </div>
 <div id="tip"></div>
@@ -234,8 +243,8 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 const $=s=>document.querySelector(s), fmt=n=>Math.round(n).toLocaleString('en-US'), pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'–', f1=n=>n==null||isNaN(n)?'–':n.toFixed(1);
 const BC=['var(--b0)','var(--b1)','var(--b2)','var(--b3)','var(--b4)','var(--b5)'];
 let D=null,IDX=null,ROWS=[],BL=[],PREV=null;
-const F={zone:new Set,gm:new Set,hub:new Set,st:new Set,state:new Set,sat:new Set,zt:new Set,mh:new Set,cut:new Set};
-const FLAB={zone:'Zone',gm:'GM',hub:'Hub',st:'Status',state:'State',sat:'Satellite',zt:'Zone-type',mh:'Mother hub',cut:'Cut-off'};
+const F={zone:new Set,gm:new Set,hub:new Set,st:new Set,state:new Set,lost:new Set,sat:new Set,zt:new Set,mh:new Set,cut:new Set};
+const FLAB={zone:'Zone',gm:'GM',hub:'Hub',st:'Status',state:'State',lost:'Status flag',sat:'Satellite',zt:'Zone-type',mh:'Mother hub',cut:'Cut-off'};
 let SORT={},TEXT='';
 
 /* ---------- theme / lamp ---------- */
@@ -263,11 +272,12 @@ async function load(date){
   const e=D.meta.edges;BL=e.map((x,k)=>(k?e[k-1]:0)+'–'+x+'h');BL.unshift('<'+e[0]+'h');BL=[ '<'+e[0]+'h',...e.slice(1).map((x,k)=>e[k]+'–'+x+'h'),'≥'+e[e.length-1]+'h'];
   const H=D.hubs,R=D.rows;ROWS=[];
   for(let i=0;i<R.n.length;i++){const h=R.h[i],b=R.b[i];let k=0;while(k<e.length&&b>=e[k])k++;
-    ROWS.push({hi:h,hub:H.name[h],zone:H.z[h],gm:H.g[h],sat:H.s[h],st:D.status[R.st[i]],zt:R.zt[i]<0?'n/a':D.zonetype[R.zt[i]],mh:D.mh[R.mh[i]],cut:D.cuts[R.c[i]],p:R.p[i],state:R.p[i],bin:b,k,n:R.n[i],l:R.l[i],d:R.d[i]})}
+    ROWS.push({hi:h,hub:H.name[h],zone:H.z[h],gm:H.g[h],sat:H.s[h],st:D.status[R.st[i]],zt:R.zt[i]<0?'n/a':D.zonetype[R.zt[i]],mh:D.mh[R.mh[i]],cut:D.cuts[R.c[i]],p:R.p[i],state:R.p[i],lost:R.l[i]>0?1:0,bin:b,k,n:R.n[i],l:R.l[i],d:R.d[i]})}
   document.title='FM Dispatch Breach';
   $('#metaline').innerHTML=`Report <b>${D.meta.date}</b> · snapshot <b>${D.meta.snapshot}</b> · source <code>${D.meta.source}</code>`;
   $('#foot').textContent=`${fmt(D.meta.rows)} unique shipments (${fmt(D.meta.dupes_removed)} duplicate tracking IDs removed from ${fmt(D.meta.rows_raw)} rows) · delay = dispatch time (or snapshot if still pending) − dispatch cut-off · rebuilt automatically on every commit of data/*.zip`;
   render();
+  if($('#rawbody').style.display!=='none'){await rawLoad();rawRender()}
 }
 
 /* ---------- filtering & aggregation ---------- */
@@ -289,6 +299,7 @@ function render(){
   table('status','Status',agg(r=>r.st,rows),'st');table('zone','Zone',agg(r=>r.zone,rows),'zone');table('gm','GM',agg(r=>r.gm,rows),'gm');
   table('hub','Hub',agg(r=>r.hub,rows),'hub',+$('#topn').value);table('mh','Mother hub',agg(r=>r.mh,rows),'mh',15);sellers();
   $('#lg_b').innerHTML=BL.map((b,i)=>`<span><i style="background:${BC[i]}"></i>${b}</span>`).join('');
+  if($('#rawbody').style.display!=='none'&&RAW){RPAGE=0;rawRender()}
   $('#lg_hist').innerHTML=`<span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Dispatched late</span>`;
 }
 
@@ -297,20 +308,20 @@ function scene(T){const g=$('#whbox'),cols=10,rows=5,cap=cols*rows,fill=T.n?Math
     h+=i<fill?`<rect class="pk-r" x="${x}" y="${y}" width="14" height="11" style="animation-delay:-${((i*37)%22)/10}s"/>`:`<rect x="${x}" y="${y}" width="14" height="11" fill="none" stroke="var(--line)" stroke-dasharray="2 2"/>`}
   g.innerHTML=h;
   $('#cap').innerHTML=`<span><i style="background:var(--pend)"></i><b>${fmt(T.p)}</b> parcels still waiting in warehouse — not on route yet</span><span><i style="background:var(--late)"></i><b>${fmt(T.n-T.p)}</b> left late</span><span><i style="background:var(--lost)"></i><b>${fmt(T.l)}</b> marked lost</span>`}
-function chips(){const el=$('#chips');let h='';for(const k in F)for(const v of F[k])h+=`<span class="chip"><b>${FLAB[k]}</b> ${k==='state'?(v?'Pending':'Dispatched late'):v}<i data-k="${k}" data-v="${v}">×</i></span>`;
+function chips(){const el=$('#chips');let h='';for(const k in F)for(const v of F[k])h+=`<span class="chip"><b>${FLAB[k]}</b> ${k==='state'?(v?'Pending':'Dispatched late'):k==='lost'?'Marked lost':v}<i data-k="${k}" data-v="${v}">×</i></span>`;
   el.innerHTML=h||'<span class="hint">Click any KPI tile, table row or chart bar to cross-filter the whole dashboard</span>';
-  el.querySelectorAll('i').forEach(i=>i.onclick=()=>{F[i.dataset.k].delete(i.dataset.k==='state'?+i.dataset.v:i.dataset.v);render()})}
+  el.querySelectorAll('i').forEach(i=>i.onclick=()=>{F[i.dataset.k].delete(['state','lost'].includes(i.dataset.k)?+i.dataset.v:i.dataset.v);render()})}
 $('#clr').onclick=()=>{for(const k in F)F[k].clear();TEXT='';$('#q').value='';render()};
 $('#q').oninput=e=>{TEXT=e.target.value.trim().toLowerCase();render()};
 $('#topn').onchange=render;
 
 function countUp(el,to){const from=+el.dataset.v||0;el.dataset.v=to;const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0)}
 function kpis(T){
-  const tiles=[['k1','Total breach',T.n,'Shipments past dispatch cut-off','all'],['k2','Pending',T.p,pc(T.p,T.n)+' still undispatched','1'],['k3','Dispatched late',T.n-T.p,pc(T.n-T.p,T.n)+' shipped after cut-off','0'],['k4','Marked lost',T.l,pc(T.l,T.n)+' of breaches','']];
+  const tiles=[['k1','Total breach',T.n,'Shipments past dispatch cut-off','all'],['k2','Pending',T.p,pc(T.p,T.n)+' still undispatched','1'],['k3','Dispatched late',T.n-T.p,pc(T.n-T.p,T.n)+' shipped after cut-off','0'],['k4','Marked lost',T.l,pc(T.l,T.n)+' of breaches','L']];
   const el=$('#kpis');if(!el.children.length)el.innerHTML=tiles.map(t=>`<div class="kpi ${t[0]}"><div class="l"></div><div class="v">0</div><div class="s"></div></div>`).join('');
   tiles.forEach((t,i)=>{const c=el.children[i];c.querySelector('.l').textContent=t[1];c.querySelector('.s').textContent=t[3];countUp(c.querySelector('.v'),t[2]);
-    c.classList.toggle('on',(t[4]==='1'&&F.state.has(1)&&F.state.size===1)||(t[4]==='0'&&F.state.has(0)&&F.state.size===1));
-    c.onclick=()=>{if(t[4]==='')return;F.state.clear();if(t[4]!=='all')F.state.add(+t[4]);render()}})}
+    c.classList.toggle('on',(t[4]==='1'&&F.state.has(1)&&F.state.size===1&&!F.lost.size)||(t[4]==='0'&&F.state.has(0)&&F.state.size===1&&!F.lost.size)||(t[4]==='L'&&F.lost.has(1)&&!F.state.size)||(t[4]==='all'&&!F.state.size&&!F.lost.size));
+    c.onclick=()=>{F.state.clear();F.lost.clear();if(t[4]==='L')F.lost.add(1);else if(t[4]!=='all')F.state.add(+t[4]);render()}})}
 function quant(rows,q){const c=new Array(48).fill(0);let N=0;rows.forEach(r=>{c[r.bin]+=r.n;N+=r.n});let a=0;for(let i=0;i<48;i++){a+=c[i];if(a>=N*q)return i+.5}return 0}
 function minis(rows,T){const hubs=new Set(rows.map(r=>r.hi)).size,last=T.b[T.b.length-1];
   const m=[['Avg delay',f1(T.n?T.d/T.n:NaN)+' h'],['Median delay','≈ '+f1(quant(rows,.5))+' h'],['P90 delay','≈ '+f1(quant(rows,.9))+' h'],[BL[BL.length-1]+' shipments',fmt(last)+' · '+pc(last,T.n)],['Hubs breaching',fmt(hubs)],['Pending avg age',f1(T.p?rows.filter(r=>r.p).reduce((a,r)=>a+r.d,0)/T.p:NaN)+' h']];
@@ -399,6 +410,36 @@ async function mail(id,btn){const a=plain(id),st='border:1px solid #c9d3e0;paddi
   const html=`<table style="border-collapse:collapse"><tr>${a[0].map(h=>`<th style="${st};background:#1f4e79;color:#fff">${h}</th>`).join('')}</tr>${a.slice(1).map((r,i)=>`<tr>${r.map((v,j)=>`<td style="${st};${j?'':'text-align:left;'}${i===a.length-2?'font-weight:bold;background:#e8eef7':''}">${typeof v==='number'?fmt(v):v}</td>`).join('')}</tr>`).join('')}</table>`;
   try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([a.map(r=>r.join('\t')).join('\n')],{type:'text/plain'})})]);btn.textContent='Copied ✓'}catch(e){btn.textContent='Copy blocked'}setTimeout(()=>btn.textContent='Copy for mail',1500)}
 document.querySelectorAll('.tools[data-t],span[data-t]').forEach(t=>{const id=t.dataset.t;t.innerHTML=`<button>CSV</button><button>Copy for mail</button>`;const[b1,b2]=t.querySelectorAll('button');b1.onclick=e=>{e.stopPropagation();csv(id)};b2.onclick=e=>{e.stopPropagation();mail(id,b2)}});
+
+
+/* ---------- raw data ---------- */
+let RAW=null,RAWLOAD=null,RIDX=[],RPAGE=0,RSORT={k:'d',d:-1};const RPS=100;
+const RCOLS=[['t','Tracking ID'],['hub','Hub'],['zone','Zone'],['gm','GM'],['st','Status'],['zt','Zone-type'],['mh','Mother hub'],['cut','Cut-off'],['dt','Dispatched at'],['p','State'],['d','Delay h'],['l','Lost'],['s','Seller']];
+async function rawLoad(){if(RAW&&RAW._date===D.meta.date)return;RAW=null;const date=D.meta.date;
+  $('#t_raw').innerHTML='<div style="padding:20px">Loading raw data…</div>';
+  const r=await (await fetch(`data/${date}.raw.json?`+Date.now())).json();r._date=date;RAW=r}
+function rawVal(i,k){const H=D.hubs,h=RAW.h[i];switch(k){case 't':return RAW.t[i];case 'hub':return H.name[h];case 'zone':return H.z[h];case 'gm':return H.g[h];
+  case 'st':return D.status[RAW.st[i]];case 'zt':return RAW.zt[i]<0?'n/a':D.zonetype[RAW.zt[i]];case 'mh':return D.mh[RAW.mh[i]];case 'cut':return D.cuts[RAW.c[i]];
+  case 'dt':return RAW.dt[i]?new Date(RAW.dt[i]*60000).toISOString().slice(0,16).replace('T',' '):'— not yet';case 'p':return RAW.p[i]?'Pending':'Dispatched late';
+  case 'd':return RAW.d[i];case 'l':return RAW.l[i]?'Lost':'';case 's':return RAW.s[i]<0?'':RAW.sellers[RAW.s[i]]}}
+function rawRender(){
+  if(!RAW){return}
+  const H=D.hubs,n=RAW.t.length,out=[];
+  const sets=[['zone',i=>H.z[RAW.h[i]]],['gm',i=>H.g[RAW.h[i]]],['hub',i=>H.name[RAW.h[i]]],['sat',i=>H.s[RAW.h[i]]],['st',i=>D.status[RAW.st[i]]],['zt',i=>RAW.zt[i]<0?'n/a':D.zonetype[RAW.zt[i]]],['mh',i=>D.mh[RAW.mh[i]]],['cut',i=>D.cuts[RAW.c[i]]],['state',i=>RAW.p[i]],['lost',i=>RAW.l[i]]].filter(x=>F[x[0]].size);
+  for(let i=0;i<n;i++){let ok=true;for(const [k,f] of sets){if(!F[k].has(f(i))){ok=false;break}}if(!ok)continue;
+    if(TEXT&&!(RAW.t[i]+' '+H.name[RAW.h[i]]+' '+H.g[RAW.h[i]]+' '+D.mh[RAW.mh[i]]+' '+(RAW.s[i]<0?'':RAW.sellers[RAW.s[i]])).toLowerCase().includes(TEXT))continue;out.push(i)}
+  const k=RSORT.k,d=RSORT.d;out.sort((a,b)=>{const A=rawVal(a,k),B=rawVal(b,k);return(A>B?1:A<B?-1:0)*d});
+  RIDX=out;const pages=Math.max(1,Math.ceil(out.length/RPS));RPAGE=Math.min(RPAGE,pages-1);
+  const sl=out.slice(RPAGE*RPS,RPAGE*RPS+RPS);
+  $('#rawcount').textContent=`· ${fmt(out.length)} of ${fmt(n)} rows`;$('#rawpg').textContent=`Page ${RPAGE+1} / ${pages}`;
+  $('#rawprev').disabled=RPAGE===0;$('#rawnext').disabled=RPAGE>=pages-1;
+  $('#t_raw').innerHTML=`<table><thead><tr>${RCOLS.map(c=>`<th data-s="${c[0]}" style="text-align:${c[0]==='t'?'left':'right'}">${c[1]}<span class="ar">${k===c[0]?(d<0?'▼':'▲'):''}</span></th>`).join('')}</tr></thead><tbody>${sl.map(i=>`<tr style="cursor:default">${RCOLS.map(c=>{const v=rawVal(i,c[0]);let st='';if(c[0]==='p')st=`color:${RAW.p[i]?'var(--pend)':'#b78a00'};font-weight:700`;if(c[0]==='l')st='color:var(--lost);font-weight:700';return`<td style="${st}">${v}</td>`}).join('')}</tr>`).join('')||'<tr><td colspan=13>No rows match</td></tr>'}</tbody></table>`;
+  $('#t_raw').querySelectorAll('th').forEach(th=>th.onclick=()=>{const kk=th.dataset.s;RSORT={k:kk,d:RSORT.k===kk?-RSORT.d:(['t','hub','zone','gm','st','zt','mh','cut','s'].includes(kk)?1:-1)};RPAGE=0;rawRender()})}
+$('#rawtog').onclick=async()=>{const b=$('#rawbody'),open=b.style.display==='none';b.style.display=open?'block':'none';$('#rawtog').textContent=open?'▼ Hide raw data':'▶ Show raw data';$('#rawtog').setAttribute('aria-expanded',open);
+  if(open){await rawLoad();rawRender()}};
+$('#rawprev').onclick=()=>{RPAGE--;rawRender()};$('#rawnext').onclick=()=>{RPAGE++;rawRender()};
+$('#rawcsv').onclick=()=>{if(!RAW)return;const q=v=>`"${String(v).replace(/"/g,'""')}"`;const lines=[RCOLS.map(c=>q(c[1])).join(',')];
+  RIDX.forEach(i=>lines.push(RCOLS.map(c=>q(rawVal(i,c[0]))).join(',')));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download=`raw_${D.meta.date}.csv`;a.click()};
 
 boot().catch(e=>{document.body.insertAdjacentHTML('afterbegin',`<pre style="padding:20px;color:#c00">Could not load data: ${e}\nServe this folder over http (python -m http.server -d docs) instead of opening the file directly.</pre>`)});
 </script>
