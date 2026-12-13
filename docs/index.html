@@ -68,6 +68,10 @@ input:focus,select:focus{border-color:var(--accent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow);backdrop-filter:blur(8px);min-width:0;transition:background .4s,border-color .4s}
 .card h3{margin:0 0 2px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card .d{font-size:12px;color:var(--ink3);margin-bottom:10px}
+.chart-scroll{overflow-x:auto;overflow-y:auto;max-height:360px;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--ink3) transparent}
+.chart-scroll::-webkit-scrollbar{width:6px;height:6px}
+.chart-scroll::-webkit-scrollbar-thumb{background:var(--ink3);border-radius:99px}
+.chart-scroll::-webkit-scrollbar-track{background:transparent}
 .tools{display:flex;gap:6px}.tools button{padding:2px 8px;font-size:11px;border-radius:8px}
 .insights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .ins{display:flex;gap:10px;padding:10px 12px;border-radius:12px;background:var(--hover);border:1px solid var(--line);font-size:13px}
@@ -238,26 +242,26 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 
 <div class="sec">Overview</div>
 <div class="grid g3">
-  <div class="card"><h3>Breach split</h3><div class="d">Pending (not yet dispatched) vs dispatched after cut-off</div><div id="c_donut"></div></div>
-  <div class="card"><h3>Delay distribution</h3><div class="d">Hours beyond dispatch cut-off · dashed lines = bucket edges</div><div id="c_hist"></div><div class="legend" id="lg_hist"></div></div>
-  <div class="card"><h3>Trend by report date</h3><div class="d">Commit more daily zips to grow this</div><div id="c_trend"></div></div>
+  <div class="card"><h3>Breach split</h3><div class="d">Pending (not yet dispatched) vs dispatched after cut-off</div><div class="chart-scroll"><div id="c_donut"></div></div></div>
+  <div class="card"><h3>Delay distribution</h3><div class="d">Hours beyond dispatch cut-off · dashed lines = bucket edges</div><div class="chart-scroll"><div id="c_hist"></div></div><div class="legend" id="lg_hist"></div></div>
+  <div class="card"><h3>Trend by report date</h3><div class="d">Commit more daily zips to grow this</div><div class="chart-scroll"><div id="c_trend"></div></div></div>
 </div>
 
 <!-- Row 2: Zone x delay bucket & Current status -->
 <div class="grid g2">
-  <div class="card"><h3>Zone × delay bucket</h3><div class="d">Click a bar to filter</div><div id="c_zone"></div><div class="legend lgb"></div></div>
-  <div class="card"><h3>Current status</h3><div class="d">Where shipments sit right now</div><div id="c_status"></div><div class="legend lgb"></div></div>
+  <div class="card"><h3>Zone × delay bucket</h3><div class="d">Click a bar to filter · scroll to view all</div><div class="chart-scroll"><div id="c_zone"></div></div><div class="legend lgb"></div></div>
+  <div class="card"><h3>Current status</h3><div class="d">Where shipments sit right now · scroll to view all</div><div class="chart-scroll"><div id="c_status"></div></div><div class="legend lgb"></div></div>
 </div>
 
 <!-- Row 3: Full-width Cut-off slot visual -->
 <div class="grid">
-  <div class="card"><h3>Cut-off slot</h3><div class="d">Breaches by dispatch cut-off time (click any bar to cross-filter)</div><div id="c_cut"></div><div class="legend"><span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Dispatched late</span></div></div>
+  <div class="card"><h3>Cut-off slot</h3><div class="d">Breaches by dispatch cut-off time (click any bar to cross-filter · scroll horizontally for all slots)</div><div class="chart-scroll"><div id="c_cut"></div></div><div class="legend"><span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Dispatched late</span></div></div>
 </div>
 
 <!-- Row 4: Zone-type & Satellite -->
 <div class="grid g2">
-  <div class="card"><h3>Zone-type (B1…B10, zonal)</h3><div class="d">By delay bucket</div><div id="c_zt"></div><div class="legend lgb"></div></div>
-  <div class="card"><h3>Satellite vs non-satellite</h3><div class="d">By delay bucket</div><div id="c_sat"></div><div class="legend lgb"></div></div>
+  <div class="card"><h3>Zone-type (B1…B10, zonal)</h3><div class="d">By delay bucket · scroll to view all</div><div class="chart-scroll"><div id="c_zt"></div></div><div class="legend lgb"></div></div>
+  <div class="card"><h3>Satellite vs non-satellite</h3><div class="d">By delay bucket · scroll to view all</div><div class="chart-scroll"><div id="c_sat"></div></div><div class="legend lgb"></div></div>
 </div>
 
 <div class="sec">Detail tables (same cuts as the daily mail)</div>
@@ -649,7 +653,7 @@ function donut(T){
     s+=`<path class="rect" style="cursor:pointer" data-s="${p[3]}" data-tip="<b>${p[0]}</b><br>${fmt(p[1])} · ${pc(p[1],T.n)}" fill="${p[2]}" d="M${x0} ${y0}A${R} ${R} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${big} 0 ${x3} ${y3}Z"/>`+lab;
     a0=a1;
   });
-  el.innerHTML=`<svg viewBox="0 0 200 200" style="max-width:240px;margin:auto;display:block">${s}<text x="100" y="98" text-anchor="middle" style="font-size:22px;font-weight:800;fill:var(--ink)">${fmt(T.n)}</text><text x="100" y="116" text-anchor="middle">breaches</text></svg>
+  el.innerHTML=`<svg viewBox="0 0 200 200" style="width:200px;height:200px;min-width:200px;margin:auto;display:block">${s}<text x="100" y="98" text-anchor="middle" style="font-size:22px;font-weight:800;fill:var(--ink)">${fmt(T.n)}</text><text x="100" y="116" text-anchor="middle">breaches</text></svg>
   <div class="legend" style="justify-content:center"><span><i style="background:var(--pend)"></i>Pending ${pc(T.p,T.n)}</span><span><i style="background:var(--late)"></i>Dispatched late ${pc(T.n-T.p,T.n)}</span></div>`;
   el.querySelectorAll('path').forEach(p=>p.onclick=()=>toggle('state',+p.dataset.s));
 }
@@ -677,11 +681,11 @@ function hist(rows){
     if(i%6===0)s+=`<text x="${x}" y="${H-10}">${i}h</text>`;
   }
   D.meta.edges.forEach(e=>{const x=pad.l+e*bw;s+=`<line x1="${x}" x2="${x}" y1="${pad.t}" y2="${H-pad.b}" stroke="var(--ink3)" stroke-dasharray="4 3"/>`});
-  $('#c_hist').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+  $('#c_hist').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;height:${H}px;display:block">${s}</svg>`;
 }
 
 function trend(){
-  const S=IDX.summary,W=420,H=250,pad={l:40,r:14,t:14,b:30};
+  const S=IDX.summary,H=250,pad={l:40,r:24,t:14,b:30},W=Math.max(420,pad.l+pad.r+S.length*64);
   let mx=Math.max(...S.map(x=>x.total))||1;mx=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));
   let s=axis(mx,H,pad,W);
   const X=i=>S.length===1?W/2:pad.l+(W-pad.l-pad.r)*i/(S.length-1),Y=v=>pad.t+(H-pad.t-pad.b)*(1-v/mx);
@@ -689,16 +693,16 @@ function trend(){
     if(S.length>1)s+=`<polyline fill="none" stroke="${c}" stroke-width="2.4" points="${S.map((x,i)=>X(i)+','+Y(x[k])).join(' ')}"/>`;
     S.forEach((x,i)=>s+=`<circle class="rect" cx="${X(i)}" cy="${Y(x[k])}" r="${x.date===D.meta.date?6:4}" fill="${c}" stroke="var(--card-solid)" stroke-width="2" data-tip="<b>${x.date}</b><br>${n}: ${fmt(x[k])}"/><text x="${X(i)+9}" y="${Y(x[k])+4}" style="font-size:10px;font-weight:700;fill:var(--ink)">${cf(x[k])}</text>`);
   });
-  S.forEach((x,i)=>{if(S.length<8||i%Math.ceil(S.length/6)===0)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${x.date.slice(5)}</text>`});
-  $('#c_trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg><div class="legend"><span><i style="background:var(--accent)"></i>Total</span><span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Late</span></div>`;
+  S.forEach((x,i)=>{s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${x.date.slice(5)}</text>`});
+  $('#c_trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;height:${H}px;display:block">${s}</svg><div class="legend"><span><i style="background:var(--accent)"></i>Total</span><span><i style="background:var(--pend)"></i>Pending</span><span><i style="background:var(--late)"></i>Late</span></div>`;
 }
 
 function hstack(sel,items,dim){
-  const el=$(sel),W=420,rh=26,H=Math.max(60,items.length*rh+6),lw=118,mx=Math.max(1,...items.map(x=>x.n));
+  const el=$(sel),W=480,rh=28,H=Math.max(60,items.length*rh+8),lw=124,mx=Math.max(1,...items.map(x=>x.n));
   let s='';
-  items.slice(0,14).forEach((it,i)=>{
-    const y=i*rh+4;let x=lw;const sc=(W-lw-52)/mx;
-    s+=`<g style="cursor:pointer" data-k="${it.key}"><text x="${lw-6}" y="${y+14}" text-anchor="end" ${F[dim].has(it.key)?'style="font-weight:800;fill:var(--accent)"':''}>${String(it.key).slice(0,20)}</text>`;
+  items.forEach((it,i)=>{
+    const y=i*rh+4;let x=lw;const sc=(W-lw-56)/mx;
+    s+=`<g style="cursor:pointer" data-k="${it.key}"><text x="${lw-6}" y="${y+14}" text-anchor="end" ${F[dim].has(it.key)?'style="font-weight:800;fill:var(--accent)"':''}>${String(it.key).slice(0,22)}</text>`;
     it.b.forEach((v,k)=>{
       if(!v)return;const w=v*sc;
       s+=`<rect class="rect" x="${x}" y="${y}" width="${w}" height="18" rx="3" fill="${BC[k]}" data-tip="<b>${it.key}</b> · ${BL[k]}<br>${fmt(v)} (${pc(v,it.n)})"/>`;
@@ -707,22 +711,24 @@ function hstack(sel,items,dim){
     });
     s+=`<text x="${x+5}" y="${y+14}">${fmt(it.n)}</text><rect x="0" y="${y-2}" width="${W}" height="${rh-4}" fill="transparent"/></g>`;
   });
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${Math.min(items.length,14)*rh+6}">${s}</svg>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;height:${H}px;display:block">${s}</svg>`;
   el.querySelectorAll('g[data-k]').forEach(g=>g.onclick=()=>toggle(dim,g.dataset.k));
 }
 
-/* Full-width Cut-off slot visual */
+/* Full-width Cut-off slot visual with horizontal scroll support */
 function cuts(rows){
-  const el=$('#c_cut'), W=1200, H=250, pad={l:46,r:14,t:34,b:54}, it=D.cuts.map(c=>({c,p:0,l:0}));
+  const el=$('#c_cut'), H=255, pad={l:46,r:24,t:34,b:58}, it=D.cuts.map(c=>({c,p:0,l:0}));
   const ix=Object.fromEntries(D.cuts.map((c,i)=>[c,i]));
   rows.forEach(r=>it[ix[r.cut]][r.p?'p':'l']+=r.n);
+  const colW=Math.max(48, (1200-pad.l-pad.r)/Math.max(1,it.length));
+  const W=Math.max(1200, pad.l+pad.r+it.length*colW);
   let mx=Math.max(1,...it.map(x=>x.p+x.l));
   mx=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));
-  const bw=(W-pad.l-pad.r)/it.length;
+  const bw=(W-pad.l-pad.r)/Math.max(1,it.length);
   let s=axis(mx,H,pad,W);
   it.forEach((x,i)=>{
     const hh=H-pad.t-pad.b, hp=hh*x.p/mx, hl=hh*x.l/mx, X=pad.l+i*bw;
-    const gap=Math.min(6, bw*0.2);
+    const gap=Math.min(7, bw*0.2);
     const active = F.cut.has(x.c);
     s+=`<g class="rect" style="cursor:pointer" data-c="${x.c}" data-tip="<b>${x.c}</b><br>Total: ${fmt(x.p+x.l)}<br>Pending: ${fmt(x.p)}<br>Late: ${fmt(x.l)}">
       <rect x="${X+gap}" y="${H-pad.b-hp-hl}" width="${Math.max(2,bw-gap*2)}" height="${hl}" rx="2" fill="var(--late)" ${active?'stroke="var(--ink)" stroke-width="1.5"':''}/>
@@ -734,11 +740,9 @@ function cuts(rows){
         ? `<text x="${X+bw/2}" y="${H-pad.b-hp-hl-6}" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:var(--ink)">${cf(x.p+x.l)}</text>`
         : `<text transform="translate(${X+bw/2+3},${H-pad.b-hp-hl-4}) rotate(-90)" style="font-size:9.5px;font-weight:700;fill:var(--ink)">${cf(x.p+x.l)}</text>`;
     }
-    if(it.length<=36||i%2===0){
-      s+=`<text transform="translate(${X+bw/2},${H-pad.b+12}) rotate(35)" text-anchor="start" style="font-size:10.5px;${active?'font-weight:800;fill:var(--accent)':''}">${x.c}</text>`;
-    }
+    s+=`<text transform="translate(${X+bw/2},${H-pad.b+12}) rotate(35)" text-anchor="start" style="font-size:10.5px;${active?'font-weight:800;fill:var(--accent)':''}">${x.c}</text>`;
   });
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;height:${H}px;display:block">${s}</svg>`;
   el.querySelectorAll('g[data-c]').forEach(g=>g.onclick=()=>toggle('cut',g.dataset.c));
 }
 
