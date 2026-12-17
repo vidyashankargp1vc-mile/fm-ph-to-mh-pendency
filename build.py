@@ -59,6 +59,7 @@ def process(path):
     df["cut"] = df["Dispatch_Cut_Off"].dt.strftime("%d %b %H:%M")
     df["cutk"] = df["Dispatch_Cut_Off"].dt.strftime("%Y%m%d%H%M")
     df["mh"] = df["expected_mh_mdm_name"].fillna("Unmapped")
+    df["grey"] = df["Is_Grey_Area"].fillna(False).astype(int) if "Is_Grey_Area" in df.columns else 0
 
     hubs = df.groupby("name").agg(z=("Zone", "first"), g=("GM", "first"), s=("sat", "first")).reset_index()
     hubs = hubs.sort_values("name").reset_index(drop=True)
@@ -74,16 +75,18 @@ def process(path):
     cuts = df.drop_duplicates("cutk").sort_values("cutk")["cut"].tolist()
     ci = {v: i for i, v in enumerate(cuts)}
 
-    g = df.groupby(["name", "mp_current_status", "zonetype", "mh", "cut", "pend", "lost", "bin"], dropna=False).agg(
+    g = df.groupby(["name", "mp_current_status", "zonetype", "mh", "cut", "pend", "lost", "bin", "grey"], dropna=False).agg(
         n=("tracking_id", "size"), l=("lost", "sum"), d=("dh", "sum")).reset_index()
     rows = {
         "h": [hidx[x] for x in g["name"]], "st": [sti[x] for x in g["mp_current_status"]],
         "zt": [zti.get(x, -1) for x in g["zonetype"]], "mh": [mhi[x] for x in g["mh"]],
         "c": [ci[x] for x in g["cut"]], "p": g["pend"].tolist(), "b": g["bin"].tolist(),
         "n": g["n"].tolist(), "l": g["l"].tolist(), "d": [round(x, 2) for x in g["d"]],
+        "grey": g["grey"].tolist(),
     }
 
-    s = df.groupby(["seller_id", "name"]).agg(n=("tracking_id", "size"), p=("pend", "sum"), d=("dh", "mean")).reset_index()
+    df_view = df[df["grey"] == 0]
+    s = df_view.groupby(["seller_id", "name"]).agg(n=("tracking_id", "size"), p=("pend", "sum"), d=("dh", "mean")).reset_index()
     s = s.sort_values("n", ascending=False).head(40)
     sellers = [[r.seller_id, hidx[r.name], int(r.n), int(r.p), round(r.d, 1)] for r in s.itertuples()]
 
@@ -95,14 +98,24 @@ def process(path):
         "mh": [mhi[x] for x in df["mh"]], "c": [ci[x] for x in df["cut"]],
         "s": [sid.get(x, -1) for x in df["seller_id"]], "p": df["pend"].tolist(), "l": df["lost"].tolist(),
         "d": [round(x, 1) for x in df["dh"]], "dt": dtm.tolist(), "sellers": list(sid),
+        "grey": df["grey"].tolist(),
     }
 
-    tot = len(df)
-    summary = {"date": file_date(path, df), "total": tot, "pending": int(df.pend.sum()),
-               "late": int(tot - df.pend.sum()), "lost": int(df.lost.sum()), "avg": round(float(df.dh.mean()), 2)}
+    tot = len(df_view)
+    grey_tot = int(df["grey"].sum())
+    summary = {
+        "date": file_date(path, df),
+        "total": tot,
+        "grey": grey_tot,
+        "pending": int(df_view.pend.sum()),
+        "late": int(tot - df_view.pend.sum()),
+        "lost": int(df_view.lost.sum()),
+        "avg": round(float(df_view.dh.mean()), 2) if tot else 0.0,
+    }
     data = {
         "meta": {"date": summary["date"], "snapshot": snap.strftime("%Y-%m-%d %H:%M") if pd.notna(snap) else "",
-                 "rows_raw": raw, "rows": tot, "dupes_removed": raw - tot, "edges": CFG["bucket_edges_hours"],
+                 "rows_raw": raw, "rows": len(df), "rows_excl_grey": tot, "grey": grey_tot,
+                 "dupes_removed": raw - len(df), "edges": CFG["bucket_edges_hours"],
                  "title": CFG["title"], "top_hubs": CFG["top_hubs"], "source": os.path.basename(path)},
         "hubs": hubs.to_dict("list"), "status": stv, "zonetype": ztv, "mh": mhv, "cuts": cuts,
         "rows": rows, "sellers": sellers,
@@ -123,7 +136,7 @@ def main():
         index[summ["date"]] = summ  # later file with same date wins
         json.dump(data, open(os.path.join(OUT, summ["date"] + ".json"), "w"), separators=(",", ":"))
         json.dump(raw, open(os.path.join(OUT, summ["date"] + ".raw.json"), "w"), separators=(",", ":"))
-        print(f"{os.path.basename(p)} -> {summ['date']}.json  {summ['total']} shipments")
+        print(f"{os.path.basename(p)} -> {summ['date']}.json  {summ['total']} excl. grey ({summ['grey']} grey)")
     dates = sorted(index)
     json.dump({"dates": dates, "latest": dates[-1], "summary": [index[d] for d in dates]},
               open(os.path.join(OUT, "index.json"), "w"), separators=(",", ":"))
