@@ -19,15 +19,23 @@
   --bg:#eceff3;--bg2:#e0e4ea;--card:rgba(255,255,255,.88);--card-solid:#fff;--line:#d6dce5;--ink:#111827;--ink2:#4b5563;--ink3:#8b95a5;
   --head:#1f2937;--headink:#fff;--accent:#374151;--hover:#f3f4f6;--sel:#fef3c7;--shadow:0 1px 2px rgba(17,24,39,.06),0 8px 26px rgba(17,24,39,.09);
   --red:#dc2626;--yel:#f5b800;--grn:#16a34a;
-  --t-total:linear-gradient(135deg,#111827,#374151);--t-pend:linear-gradient(135deg,#b91c1c,#ef4444);--t-late:linear-gradient(135deg,#eab308,#fcd34d);--t-lost:linear-gradient(135deg,#15803d,#22c55e);
-  --s0:#dc2626;--s1:#f5b800;--s2:#16a34a;
+  --t-total:linear-gradient(135deg,#111827,#374151);
+  --t-seller:linear-gradient(135deg,#15803d,#22c55e);
+  --t-dtp:linear-gradient(135deg,#eab308,#fcd34d);
+  --t-ph:linear-gradient(135deg,#b91c1c,#ef4444);
+  --t-grey:linear-gradient(135deg,#475569,#64748b);
+  --s0:#16a34a;--s1:#f5b800;--s2:#dc2626;
   --pend:#dc2626;--late:#f5b800;--lost:#16a34a;--grid:#e5e7eb;--wall:#fff;--road:#4b5563;
 }
 [data-theme=dark]{
   --bg:#07090d;--bg2:#10141b;--card:rgba(24,29,38,.78);--card-solid:#151a23;--line:#262d3a;--ink:#f1f5f9;--ink2:#a7b0c0;--ink3:#6b7587;
   --head:#0b0e14;--headink:#f1f5f9;--accent:#fbbf24;--hover:#1c222d;--sel:#3b3210;--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 34px rgba(0,0,0,.5);
-  --t-total:linear-gradient(135deg,#0b0e14,#2a3140);--t-pend:linear-gradient(135deg,#991b1b,#f04444);--t-late:linear-gradient(135deg,#d49a00,#fbd038);--t-lost:linear-gradient(135deg,#166534,#2fd46a);
-  --s0:#ef4444;--s1:#fbbf24;--s2:#22c55e;
+  --t-total:linear-gradient(135deg,#0b0e14,#2a3140);
+  --t-seller:linear-gradient(135deg,#166534,#2fd46a);
+  --t-dtp:linear-gradient(135deg,#d49a00,#fbd038);
+  --t-ph:linear-gradient(135deg,#991b1b,#f04444);
+  --t-grey:linear-gradient(135deg,#334155,#64748b);
+  --s0:#22c55e;--s1:#fbbf24;--s2:#ef4444;
   --pend:#ef4444;--late:#fbbf24;--lost:#22c55e;--grid:#222a37;--wall:#1b212c;--road:#2a303b;
 }
 *{box-sizing:border-box}
@@ -38,7 +46,7 @@ body{margin:0;font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe 
 .wrap{max-width:1560px;margin:0 auto;padding:22px 28px 60px;position:relative;z-index:2}
 header{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;padding-right:150px;min-height:64px}
 h1{margin:0;font-size:28px;letter-spacing:-.02em;font-weight:800}
-h1 span{background:linear-gradient(90deg,#ef4444,#f5b800 55%,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 span{background:linear-gradient(90deg,#16a34a,#f5b800 55%,#ef4444);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--ink2);font-size:13px;margin-top:4px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .pill{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--ink2)}
 .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e88;animation:pulse 2s infinite}
@@ -52,15 +60,20 @@ input:focus,select:focus{border-color:var(--accent)}
 .chip b{font-weight:600;color:var(--ink2)}.chip i{cursor:pointer;font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#0002}
 .chip i:hover{background:var(--accent);color:#fff}
 .hint{color:var(--ink3);font-size:12px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
 .kpi{border-radius:16px;padding:18px 20px;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;border:2px solid transparent}
 .kpi:hover{transform:translateY(-3px)}.kpi.on{border-color:#fff;box-shadow:0 0 0 3px var(--accent),var(--shadow)}
-.kpi.k1::before{content:"";position:absolute;right:16px;top:14px;width:62px;height:18px;background:radial-gradient(circle at 9px 9px,#ef4444 7px,transparent 8px),radial-gradient(circle at 31px 9px,#f5b800 7px,transparent 8px),radial-gradient(circle at 53px 9px,#22c55e 7px,transparent 8px)}
+.kpi.k1::before{content:"";position:absolute;right:16px;top:14px;width:62px;height:18px;background:radial-gradient(circle at 9px 9px,#22c55e 7px,transparent 8px),radial-gradient(circle at 31px 9px,#f5b800 7px,transparent 8px),radial-gradient(circle at 53px 9px,#ef4444 7px,transparent 8px)}
 .kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:#fff2}
-.kpi .v{font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.kpi .l{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.85;font-weight:600}
+.kpi .v{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.kpi .l{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.88;font-weight:600}
 .kpi .s{font-size:12px;opacity:.9;margin-top:4px}
-.k1{background:var(--t-total)}.k2{background:var(--t-pend)}.k3{background:var(--t-late);color:#3b2f00}.k4{background:var(--t-lost)}
+.k1{background:var(--t-total)}
+.k2{background:var(--t-seller)}
+.k3{background:var(--t-dtp);color:#3b2f00}
+.k4{background:var(--t-ph)}
+.k5{background:var(--t-grey);cursor:default}
+.k5:hover{transform:none}
 .minis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0}
 .mini{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
 .mini .l{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em}.mini .v{font-size:22px;font-weight:700;margin-top:2px}
@@ -117,7 +130,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 #scene .dash{stroke:#fff;stroke-width:2.5;stroke-dasharray:16 14;opacity:.75;animation:dash 1s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-30}}
 #scene text{font-family:inherit}
-.pk-r{fill:#ef4444;stroke:#7f1d1d;stroke-width:.8;transform-box:fill-box;transform-origin:center bottom;animation:wob 2.2s ease-in-out infinite}
+.pk-r{fill:#22c55e;stroke:#14532d;stroke-width:.8;transform-box:fill-box;transform-origin:center bottom;animation:wob 2.2s ease-in-out infinite}
 @keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg) translateY(-1px)}}
 .pk-y{fill:#facc15;stroke:#854d0e;stroke-width:.8}
 .drive{animation:drive 11s linear infinite;opacity:0}
@@ -150,7 +163,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 #bulb{transition:fill .5s}[data-theme=light] #bulb{fill:#fff3b0}[data-theme=dark] #bulb{fill:#4b5563}
 #shade{transition:fill .5s}[data-theme=light] #shade{fill:#f59e0b}[data-theme=dark] #shade{fill:#334155}
 .lamplabel{position:absolute;top:166px;left:0;right:0;text-align:center;font-size:10px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase}
-@media(max-width:1200px){.kpis{grid-template-columns:repeat(2,1fr)}.minis{grid-template-columns:repeat(3,1fr)}.g3,.g2,.g21{grid-template-columns:1fr}.insights{grid-template-columns:1fr 1fr}}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.minis{grid-template-columns:repeat(3,1fr)}.g3,.g2,.g21{grid-template-columns:1fr}.insights{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.wrap{padding:14px}header{padding-right:110px}.kpis,.insights,.minis{grid-template-columns:1fr 1fr}h1{font-size:22px}#lampbox{transform:scale(.7);transform-origin:top right;right:8px}}
 @media print{#lampbox,#cone,.bar,.tools{display:none}}
 </style>
@@ -183,7 +196,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
  <text x="173" y="29" text-anchor="middle" fill="#fff" style="font-size:12px;font-weight:800;letter-spacing:.3em">WAREHOUSE</text>
  <rect class="bay" x="34" y="46" width="170" height="66"/><g id="whbox"></g>
  <rect class="bay" x="222" y="62" width="48" height="50"/><rect class="bay" x="278" y="62" width="40" height="50"/>
- <text x="119" y="43" text-anchor="middle" style="font-size:9px;font-weight:700;fill:var(--pend)" class="stop">⏳ AT SELLER</text>
+ <text x="119" y="43" text-anchor="middle" style="font-size:9px;font-weight:700;fill:var(--s0)" class="stop">⏳ AT SELLER</text>
  <!-- Parked tempo -->
  <g transform="translate(224,112)"><g class="idle"><use href="#tempo"/><rect class="pk-r" x="4" y="-35" width="11" height="11"/><rect class="pk-r" x="17" y="-35" width="11" height="11" style="animation-delay:-.7s"/><rect class="pk-r" x="30" y="-35" width="11" height="11" style="animation-delay:-1.4s"/><rect class="pk-r" x="10" y="-46" width="11" height="11" style="animation-delay:-.3s"/><rect class="pk-r" x="23" y="-46" width="11" height="11" style="animation-delay:-1s"/></g>
   <circle class="puff" cx="-2" cy="-6" r="4"/><circle class="puff" cx="-2" cy="-6" r="4" style="animation-delay:-1s"/></g>
@@ -195,7 +208,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
  <g transform="translate(380,114)"><g class="drive d2"><g class="bump"><use href="#tempo"/><rect class="pk-y" x="8" y="-35" width="11" height="11"/><rect class="pk-y" x="22" y="-35" width="11" height="11"/></g></g></g>
  <g transform="translate(380,114)"><g class="drive d3"><g class="bump"><use href="#tempo"/><rect class="pk-y" x="14" y="-35" width="11" height="11"/></g></g></g>
  <!-- Route destinations -->
- <g fill="#16a34a"><path d="M1090 80a11 11 0 1 1 22 0c0 9-11 22-11 22s-11-13-11-22z"/><path d="M1000 84a9 9 0 1 1 18 0c0 7-9 18-9 18s-9-11-9-18z"/><path d="M910 88a8 8 0 1 1 16 0c0 6-8 15-8 15s-8-9-8-15z"/></g>
+ <g fill="#dc2626"><path d="M1090 80a11 11 0 1 1 22 0c0 9-11 22-11 22s-11-13-11-22z"/><path d="M1000 84a9 9 0 1 1 18 0c0 7-9 18-9 18s-9-11-9-18z"/><path d="M910 88a8 8 0 1 1 16 0c0 6-8 15-8 15s-8-9-8-15z"/></g>
  <g fill="#fff"><circle cx="1101" cy="80" r="4"/><circle cx="1009" cy="84" r="3.5"/><circle cx="918" cy="88" r="3"/></g>
  <text x="430" y="70" style="font-size:11px;font-weight:700;fill:var(--late)">→ DISPATCHED TO PH</text>
 </svg>
@@ -236,7 +249,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <div class="card" id="rawcard">
   <h3><span>7. Shipment-level raw data <span class="hint" id="rawcount"></span></span><span class="tools"><button id="rawtog" aria-expanded="false">▶ Show raw data</button></span></h3>
   <div id="rawbody" style="display:none">
-    <div class="d">Follows every filter above. Click a header to sort.</div>
+    <div class="d">Unaltered raw shipments (includes Grey Area rows). Follows every filter above. Click a header to sort.</div>
     <div class="tools" style="margin-bottom:8px;align-items:center"><button id="rawcsv">Download filtered CSV</button><span style="flex:1"></span><button id="rawprev">‹ Prev</button><span class="hint" id="rawpg"></span><button id="rawnext">Next ›</button></div>
     <div class="tw" id="t_raw" style="max-height:640px"></div>
   </div>
@@ -245,7 +258,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <div class="sec">Overview</div>
 <div class="grid"><div class="card"><h3>Top hubs (sorted by total breach) <span class="tools"><select id="topn"><option>10</option><option selected>20</option><option>50</option><option value="9999">All</option></select><span data-t="hub" style="display:contents"></span></span></h3><div class="tw" id="t_hub"></div></div></div>
 <div class="grid g2">
-  <div class="card"><h3>Status split</h3><div class="d">Received at seller vs Dispatched to PH vs Received at PH</div><div class="chart-scroll"><div id="c_donut"></div></div></div>
+  <div class="card"><h3>Status split</h3><div class="d">Received at seller vs Dispatched to PH vs Received at PH (excl. Grey Area)</div><div class="chart-scroll"><div id="c_donut"></div></div></div>
   <div class="card"><h3>Trend by report date</h3><div class="d">Commit more daily zips to grow this</div><div class="chart-scroll"><div id="c_trend"></div></div></div>
 </div>
 
@@ -261,7 +274,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
   <div class="card"><h3>Satellite vs non-satellite</h3><div class="d">By current status · scroll to view all</div><div class="chart-scroll"><div id="c_sat"></div></div><div class="legend lgb"></div></div>
 </div>
 
-<div class="sec">Detail tables (same cuts as the daily mail)</div>
+<div class="sec">Detail tables (same cuts as the daily mail · excl. Grey Area)</div>
 <div class="grid g2"><div class="card"><h3>1. Status wise <span class="tools" data-t="status"></span></h3><div class="tw" id="t_status"></div></div>
 <div class="card"><h3>2. Zone wise <span class="tools" data-t="zone"></span></h3><div class="tw" id="t_zone"></div></div></div>
 <div class="grid"><div class="card"><h3>3. GM wise <span class="tools" data-t="gm"></span></h3><div class="tw" id="t_gm"></div></div></div>
@@ -278,7 +291,8 @@ const ST_KEYS=['received_at_seller','dispatched_to_ph','received_at_ph'];
 const ST_LAB=['Received at seller','Dispatched to PH','Received at PH'];
 const SC=['var(--s0)','var(--s1)','var(--s2)'];
 const ST_IDX=Object.fromEntries(ST_KEYS.map((k,i)=>[k,i]));
-let D=null,IDX=null,ROWS=[],PREV=null;
+const isGreyMH = name => /GMH|VMH|QMH/i.test(String(name||''));
+let D=null,IDX=null,ROWS=[],GREY_ROWS=[],PREV=null;
 const F={zone:new Set,gm:new Set,hub:new Set,st:new Set,sat:new Set,zt:new Set,mh:new Set};
 const FLAB={zone:'Zone',gm:'GM',hub:'Hub',st:'Status',sat:'Satellite',zt:'Zone-type',mh:'Mother hub'};
 let SORT={},TEXT='';
@@ -306,7 +320,7 @@ const MOCK_DATA = (function(){
   ];
   const statuses = ['received_at_seller','dispatched_to_ph','received_at_ph'];
   const zonetypes = ['Zonal','B1','B2','B3','B4','B5','B6'];
-  const mhs = ['BLR_Nelamangala_MH','DEL_Tauru_MH','BOM_Bhiwandi_MH','CCU_Uluberia_MH','HYD_Medchal_MH','PNQ_Ranjangaon_MH'];
+  const mhs = ['BLR_Nelamangala_MH','DEL_Tauru_MH','BOM_Bhiwandi_MH','CCU_Uluberia_MH','HYD_Medchal_MH','PNQ_Ranjangaon_MH','DEL_Tauru_GMH','BOM_Bhiwandi_VMH'];
   const cuts = ['06:00 AM','12:30 PM','05:00 PM','08:00 PM','11:00 PM'];
   const sellerNames = [
     'Cloudtail India Pvt Ltd','Appario Retail','Cocoblu Retail','SuperCom Net',
@@ -333,10 +347,11 @@ const MOCK_DATA = (function(){
         for(let zt=0; zt<zonetypes.length; zt++){
           const baseCount = Math.floor(rng() * 34 * hubWeight * stBoost * scale);
           if(baseCount <= 0) continue;
+          const mhIdx = (h + (st===2 && rng()<0.25 ? 6 : 0)) % mhs.length;
           rows.h.push(h);
           rows.st.push(st);
           rows.zt.push(zt);
-          rows.mh.push(h % mhs.length);
+          rows.mh.push(mhIdx);
           rows.c.push(Math.floor(rng() * cuts.length));
           rows.p.push(1);
           rows.b.push(Math.floor(rng() * 12));
@@ -357,11 +372,13 @@ const MOCK_DATA = (function(){
     const raw = {t:[], h:[], st:[], zt:[], mh:[], c:[], dt:[], p:[], d:[], l:[], s:[], sellers: sellerNames};
     for(let i=0; i<320; i++){
       const hIdx = Math.floor(Math.pow(rng(), 1.3) * hubsList.length);
+      const stIdx = Math.floor(rng() * statuses.length);
+      const mhIdx = (hIdx + (stIdx===2 && rng()<0.25 ? 6 : 0)) % mhs.length;
       raw.t.push('FM' + (84219000 + dayIdx*100000 + i * 17));
       raw.h.push(hIdx);
-      raw.st.push(Math.floor(rng() * statuses.length));
+      raw.st.push(stIdx);
       raw.zt.push(Math.floor(rng() * zonetypes.length));
-      raw.mh.push(hIdx % mhs.length);
+      raw.mh.push(mhIdx);
       raw.c.push(Math.floor(rng() * cuts.length));
       raw.dt.push(0);
       raw.p.push(1);
@@ -472,21 +489,26 @@ async function load(date){
   PREV=i>0?IDX.summary[i-1]:null;
   const H=D.hubs,R=D.rows;
   ROWS=[];
+  GREY_ROWS=[];
   for(let idx=0;idx<R.n.length;idx++){
     const h=R.h[idx];
     const stVal = D.status[R.st[idx]];
     const stLow = String(stVal||'').trim().toLowerCase();
     const sk = ST_IDX[stLow] !== undefined ? ST_IDX[stLow] : -1;
-    ROWS.push({
+    const mhVal = D.mh[R.mh[idx]];
+    const isGrey = (R.grey ? !!R.grey[idx] : (sk===2 && isGreyMH(mhVal)));
+    const rec = {
       hi:h,hub:H.name[h],zone:H.z[h],gm:H.g[h],sat:H.s[h],
       st:stVal,sk,
       zt:R.zt[idx]<0?'n/a':D.zonetype[R.zt[idx]],
-      mh:D.mh[R.mh[idx]],n:R.n[idx]
-    });
+      mh:mhVal,n:R.n[idx],grey:isGrey
+    };
+    if(isGrey) GREY_ROWS.push(rec);
+    else ROWS.push(rec);
   }
   document.title='FM Dispatch Breach';
   $('#metaline').innerHTML=`Report <b>${D.meta.date}</b> · snapshot <b>${D.meta.snapshot}</b> · source <code>${D.meta.source}</code>`;
-  $('#foot').textContent=`${fmt(D.meta.rows)} unique shipments (${fmt(D.meta.dupes_removed)} duplicate tracking IDs removed from ${fmt(D.meta.rows_raw)} rows)`;
+  $('#foot').textContent=`${fmt(D.meta.rows)} unique shipments (${fmt(D.meta.dupes_removed)} duplicate tracking IDs removed from ${fmt(D.meta.rows_raw)} rows) · Grey Area excluded from totals & views`;
   render();
   if($('#rawbody').style.display!=='none'){await rawLoad();rawRender()}
 }
@@ -524,7 +546,8 @@ function toggle(dim,v){
 /* ---------- Render ---------- */
 function render(){
   const rows=ROWS.filter(pass),T=tot(rows);
-  chips();scene(T);kpis(T);minis(rows,T);insights(rows,T);
+  const greyN=GREY_ROWS.filter(pass).reduce((a,r)=>a+r.n,0);
+  chips();scene(T);kpis(T,greyN);minis(rows,T,greyN);insights(rows,T,greyN);
   donut(T);trend();
   hstack('#c_zone',agg(r=>r.zone,rows).sort((a,b)=>b.n-a.n),'zone');
   hstack('#c_status',agg(r=>r.st,rows).sort((a,b)=>b.n-a.n),'st');
@@ -565,18 +588,20 @@ function countUp(el,to){
   const from=+el.dataset.v||0;el.dataset.v=to;const t0=performance.now();
   (function f(t){const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0);
 }
-function kpis(T){
+function kpis(T,greyN){
   const [ras,dtp,rap]=T.s;
   const tiles=[
-    ['k1','Total breach',T.n,'Shipments across active statuses','all'],
-    ['k2','Received at seller',ras,pc(ras,T.n)+' of breaches','received_at_seller'],
-    ['k3','Dispatched to PH',dtp,pc(dtp,T.n)+' of breaches','dispatched_to_ph'],
-    ['k4','Received at PH',rap,pc(rap,T.n)+' of breaches','received_at_ph']
+    ['k1','Total breach',T.n,'Excl. Grey Area','all',true],
+    ['k2','Received at seller',ras,pc(ras,T.n)+' of breaches','received_at_seller',true],
+    ['k3','Dispatched to PH',dtp,pc(dtp,T.n)+' of breaches','dispatched_to_ph',true],
+    ['k4','Received at PH',rap,pc(rap,T.n)+' (excl. Grey Area)','received_at_ph',true],
+    ['k5','Grey Area',greyN,'GMH/VMH/QMH or TC (excl.)','__grey__',false]
   ];
   const el=$('#kpis');
   if(!el.children.length)el.innerHTML=tiles.map(t=>`<div class="kpi ${t[0]}"><div class="l"></div><div class="v">0</div><div class="s"></div></div>`).join('');
   tiles.forEach((t,i)=>{
     const c=el.children[i];c.querySelector('.l').textContent=t[1];c.querySelector('.s').textContent=t[3];countUp(c.querySelector('.v'),t[2]);
+    if(!t[5]){c.onclick=null;return;}
     const isAll = t[4]==='all';
     const match = (D.status||[]).find(s=>String(s).trim().toLowerCase()===t[4]) || t[4];
     c.classList.toggle('on', isAll ? F.st.size===0 : (F.st.size===1 && F.st.has(match)));
@@ -587,7 +612,7 @@ function kpis(T){
     };
   });
 }
-function minis(rows,T){
+function minis(rows,T,greyN){
   const hubs=new Set(rows.map(r=>r.hi)).size;
   const gms=new Set(rows.map(r=>r.gm)).size;
   const mhs=new Set(rows.map(r=>r.mh)).size;
@@ -597,20 +622,21 @@ function minis(rows,T){
     ['Received at PH %',pc(T.s[2],T.n)],
     ['Hubs breaching',fmt(hubs)],
     ['GMs impacted',fmt(gms)],
-    ['Mother hubs',fmt(mhs)]
+    ['Grey Area (excl.)',fmt(greyN)]
   ];
   $('#minis').innerHTML=m.map(x=>`<div class="mini"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('');
 }
 
-function insights(rows,T){
+function insights(rows,T,greyN){
   const out=[];const add=(c,i,h)=>out.push(`<div class="ins ${c}"><div class="ic">${i}</div><div>${h}</div></div>`);
   if(!T.n){$('#insights').innerHTML='<div class="ins info"><div class="ic">ℹ️</div><div>No shipments match the current filters.</div></div>';return}
-  add(T.s[0]/T.n>.3?'bad':'warn','🚨',`<b>${fmt(T.n)}</b> shipments in scope: <b>${fmt(T.s[0])}</b> (${pc(T.s[0],T.n)}) received at seller, <b>${fmt(T.s[1])}</b> (${pc(T.s[1],T.n)}) dispatched to PH, <b>${fmt(T.s[2])}</b> (${pc(T.s[2],T.n)}) received at PH.`);
+  add(T.s[2]/T.n>.3?'bad':'warn','🚨',`<b>${fmt(T.n)}</b> shipments (excl. Grey Area): <b>${fmt(T.s[0])}</b> (${pc(T.s[0],T.n)}) received at seller, <b>${fmt(T.s[1])}</b> (${pc(T.s[1],T.n)}) dispatched to PH, <b>${fmt(T.s[2])}</b> (${pc(T.s[2],T.n)}) received at PH.`);
+  if(greyN>0)add('info','⚪',`<b>${fmt(greyN)}</b> received_at_ph shipments are flagged as <b>Grey Area</b> (GMH/VMH/QMH or TC) and excluded from totals &amp; charts.`);
   const z=agg(r=>r.zone,rows).sort((a,b)=>b.n-a.n);if(z.length)add('info','🧭',`<b>${z[0].key}</b> zone carries ${pc(z[0].n,T.n)} of breaches${z[1]?`, followed by <b>${z[1].key}</b> (${pc(z[1].n,T.n)})`:''}.`);
   const g=agg(r=>r.gm,rows).sort((a,b)=>b.n-a.n);if(g.length){const t3=g.slice(0,3).reduce((a,x)=>a+x.n,0);add('warn','👤',`<b>${g[0].key}</b> owns the most breaches (${fmt(g[0].n)}, ${pc(g[0].n,T.n)}). Top 3 GMs = <b>${pc(t3,T.n)}</b> of the total.`)}
   const h=agg(r=>r.hub,rows).sort((a,b)=>b.n-a.n);if(h.length){const t10=h.slice(0,10).reduce((a,x)=>a+x.n,0);add('info','🏭',`Top 10 hubs drive <b>${pc(t10,T.n)}</b> of breaches. Worst: <b>${h[0].key}</b> (${fmt(h[0].n)}).`)}
-  const hs=h.filter(x=>x.s[0]>0).sort((a,b)=>b.s[0]-a.s[0]);if(hs.length)add('bad','📦',`Biggest seller backlog: <b>${hs[0].key}</b> with <b>${fmt(hs[0].s[0])}</b> received at seller (${pc(hs[0].s[0],hs[0].n)} of its breaches).`);
-  const hp=h.filter(x=>x.s[2]>0).sort((a,b)=>b.s[2]-a.s[2]);if(hp.length)add('ok','🏢',`Highest received at PH: <b>${hp[0].key}</b> with <b>${fmt(hp[0].s[2])}</b> shipments (${pc(hp[0].s[2],hp[0].n)}).`);
+  const hp=h.filter(x=>x.s[2]>0).sort((a,b)=>b.s[2]-a.s[2]);if(hp.length)add('bad','🏢',`Highest received at PH: <b>${hp[0].key}</b> with <b>${fmt(hp[0].s[2])}</b> shipments (${pc(hp[0].s[2],hp[0].n)}).`);
+  const hs=h.filter(x=>x.s[0]>0).sort((a,b)=>b.s[0]-a.s[0]);if(hs.length)add('ok','📦',`Highest received at seller: <b>${hs[0].key}</b> with <b>${fmt(hs[0].s[0])}</b> shipments (${pc(hs[0].s[0],hs[0].n)}).`);
   if(PREV&&!Object.values(F).some(s=>s.size)&&!TEXT){const d=T.n-PREV.total;add(d>0?'bad':'ok',d>0?'📈':'📉',`Vs <b>${PREV.date}</b>: total breaches ${d>0?'up':'down'} <b>${fmt(Math.abs(d))}</b> (${pc(Math.abs(d),PREV.total)}).`)}
   $('#insights').innerHTML=out.join('');
 }
