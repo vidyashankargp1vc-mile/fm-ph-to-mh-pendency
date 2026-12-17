@@ -35,7 +35,21 @@ def process(path):
     df = df.drop_duplicates("tracking_id")
     for c in ("Dispatch_Cut_Off", "mp_dispatched_to_tc_date_time"):
         df[c] = pd.to_datetime(df[c], errors="coerce")
-    snap = df["mp_dispatched_to_tc_date_time"].max() if CFG["snapshot"] == "auto" else pd.Timestamp(CFG["snapshot"])
+
+    if CFG["snapshot"] == "auto":
+        snap = df["mp_dispatched_to_tc_date_time"].max()
+        if pd.isna(snap):
+            for col in ("mt_last_updated_at", "mp_received_at_origin_date_time", "Dispatch_Cut_Off"):
+                if col in df.columns:
+                    val = pd.to_datetime(df[col], errors="coerce").max()
+                    if pd.notna(val):
+                        snap = val
+                        break
+        if pd.isna(snap):
+            snap = pd.Timestamp.now()
+    else:
+        snap = pd.Timestamp(CFG["snapshot"])
+
     end = df["mp_dispatched_to_tc_date_time"].fillna(snap)
     df["dh"] = ((end - df["Dispatch_Cut_Off"]).dt.total_seconds() / 3600).clip(lower=0)
     df["bin"] = np.minimum(df["dh"].fillna(0).astype(int), MAXBIN)
@@ -87,8 +101,8 @@ def process(path):
     summary = {"date": file_date(path, df), "total": tot, "pending": int(df.pend.sum()),
                "late": int(tot - df.pend.sum()), "lost": int(df.lost.sum()), "avg": round(float(df.dh.mean()), 2)}
     data = {
-        "meta": {"date": summary["date"], "snapshot": snap.strftime("%Y-%m-%d %H:%M"), "rows_raw": raw,
-                 "rows": tot, "dupes_removed": raw - tot, "edges": CFG["bucket_edges_hours"],
+        "meta": {"date": summary["date"], "snapshot": snap.strftime("%Y-%m-%d %H:%M") if pd.notna(snap) else "",
+                 "rows_raw": raw, "rows": tot, "dupes_removed": raw - tot, "edges": CFG["bucket_edges_hours"],
                  "title": CFG["title"], "top_hubs": CFG["top_hubs"], "source": os.path.basename(path)},
         "hubs": hubs.to_dict("list"), "status": stv, "zonetype": ztv, "mh": mhv, "cuts": cuts,
         "rows": rows, "sellers": sellers,
