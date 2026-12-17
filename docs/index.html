@@ -280,10 +280,6 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <script>
 const $=s=>document.querySelector(s), fmt=n=>Math.round(n).toLocaleString('en-US'), pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'–', f1=n=>n==null||isNaN(n)?'–':n.toFixed(1);
 const BC=['var(--b0)','var(--b1)','var(--b2)','var(--b3)','var(--b4)','var(--b5)'];
-const isExcludedMH = name => {
-  const s = String(name || '').toUpperCase();
-  return s.includes('GMH') || s.includes('VMH');
-};
 let D=null,IDX=null,ROWS=[],BL=[],PREV=null;
 const F={zone:new Set,gm:new Set,hub:new Set,st:new Set,state:new Set,lost:new Set,sat:new Set,zt:new Set,mh:new Set,cut:new Set};
 const FLAB={zone:'Zone',gm:'GM',hub:'Hub',st:'Status',state:'State',lost:'Status flag',sat:'Satellite',zt:'Zone-type',mh:'Mother hub',cut:'Cut-off'};
@@ -310,7 +306,7 @@ const MOCK_DATA = (function(){
     {name:'JAI_Vishwakarma_SAT', z:'North', g:'Ananya Sharma', s:'Satellite'},
     {name:'LKO_TransportNagar_FMH', z:'North', g:'Vikram Singh', s:'Non-Satellite'}
   ];
-  const statuses = ['Manifested','Picked Up','At FM Hub','Bagged','In-Transit','Lost Marked'];
+  const statuses = ['received_at_seller','dispatched_to_ph','received_at_ph'];
   const zonetypes = ['Zonal','B1','B2','B3','B4','B5','B6'];
   const mhs = ['BLR_Nelamangala_MH','DEL_Tauru_MH','BOM_Bhiwandi_MH','CCU_Uluberia_MH','HYD_Medchal_MH','PNQ_Ranjangaon_MH'];
   const cuts = [
@@ -349,7 +345,7 @@ const MOCK_DATA = (function(){
           if(baseCount <= 0) continue;
 
           const bin = Math.min(47, Math.floor(Math.pow(rng(), 1.65) * (isPending ? 36 : 24)));
-          const st = isPending ? (rng() < 0.65 ? 2 : (rng() < 0.8 ? 1 : 0)) : (rng() < 0.55 ? 3 : 4);
+          const st = Math.floor(rng() * statuses.length);
           const zt = Math.floor(rng() * zonetypes.length);
           const mh = h % mhs.length;
           const lost = (bin > 28 && rng() < 0.08) ? Math.max(1, Math.round(baseCount * 0.06)) : 0;
@@ -392,7 +388,7 @@ const MOCK_DATA = (function(){
       const isLost = delayH > 26 && rng() < 0.09 ? 1 : 0;
       raw.t.push('FM' + (84219000 + dayIdx*100000 + i * 17));
       raw.h.push(hIdx);
-      raw.st.push(isLost ? 5 : (isP ? 2 : 4));
+      raw.st.push(Math.floor(rng() * statuses.length));
       raw.zt.push(Math.floor(rng() * zonetypes.length));
       raw.mh.push(hIdx % mhs.length);
       raw.c.push(cIdx);
@@ -508,14 +504,12 @@ async function load(date){
   const H=D.hubs,R=D.rows;
   ROWS=[];
   for(let idx=0;idx<R.n.length;idx++){
-    const mhName = D.mh[R.mh[idx]];
-    if(isExcludedMH(mhName)) continue;
     const h=R.h[idx],b=R.b[idx];
     let k=0;while(k<e.length&&b>=e[k])k++;
     ROWS.push({
       hi:h,hub:H.name[h],zone:H.z[h],gm:H.g[h],sat:H.s[h],
       st:D.status[R.st[idx]],zt:R.zt[idx]<0?'n/a':D.zonetype[R.zt[idx]],
-      mh:mhName,cut:D.cuts[R.c[idx]],p:R.p[idx],state:R.p[idx],
+      mh:D.mh[R.mh[idx]],cut:D.cuts[R.c[idx]],p:R.p[idx],state:R.p[idx],
       lost:R.l[idx]>0?1:0,bin:b,k,n:R.n[idx],l:R.l[idx],d:R.d[idx]
     });
   }
@@ -556,7 +550,7 @@ function toggle(dim,v){
 /* ---------- Render ---------- */
 function render(){
   const rows=ROWS.filter(pass),T=tot(rows);
-  chips();scene(T);kpis(T);minis(rows,T);insights(rows,T);
+  chips();scene(T);kpis(rows,T);minis(rows,T);insights(rows,T);
   donut(T);hist(rows);trend();
   hstack('#c_zone',agg(r=>r.zone,rows).sort((a,b)=>b.n-a.n),'zone');
   cuts(rows);
@@ -599,19 +593,31 @@ function countUp(el,to){
   const from=+el.dataset.v||0;el.dataset.v=to;const t0=performance.now();
   (function f(t){const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0);
 }
-function kpis(T){
+function kpis(rows,T){
+  const stCnt = name => rows.reduce((a,r)=>a+(String(r.st||'').trim().toLowerCase()===name?r.n:0),0);
+  const ras = stCnt('received_at_seller');
+  const dtp = stCnt('dispatched_to_ph');
+  const rap = stCnt('received_at_ph');
   const tiles=[
     ['k1','Total breach',T.n,'Shipments past dispatch cut-off','all'],
-    ['k2','Pending',T.p,pc(T.p,T.n)+' still undispatched','1'],
-    ['k3','Dispatched late',T.n-T.p,pc(T.n-T.p,T.n)+' shipped after cut-off','0'],
-    ['k4','Marked lost',T.l,pc(T.l,T.n)+' of breaches','L']
+    ['k2','Received at seller',ras,pc(ras,T.n)+' of breaches','received_at_seller'],
+    ['k3','Dispatched to PH',dtp,pc(dtp,T.n)+' of breaches','dispatched_to_ph'],
+    ['k4','Received at PH',rap,pc(rap,T.n)+' of breaches','received_at_ph']
   ];
   const el=$('#kpis');
   if(!el.children.length)el.innerHTML=tiles.map(t=>`<div class="kpi ${t[0]}"><div class="l"></div><div class="v">0</div><div class="s"></div></div>`).join('');
   tiles.forEach((t,i)=>{
     const c=el.children[i];c.querySelector('.l').textContent=t[1];c.querySelector('.s').textContent=t[3];countUp(c.querySelector('.v'),t[2]);
-    c.classList.toggle('on',(t[4]==='1'&&F.state.has(1)&&F.state.size===1&&!F.lost.size)||(t[4]==='0'&&F.state.has(0)&&F.state.size===1&&!F.lost.size)||(t[4]==='L'&&F.lost.has(1)&&!F.state.size)||(t[4]==='all'&&!F.state.size&&!F.lost.size));
-    c.onclick=()=>{F.state.clear();F.lost.clear();if(t[4]==='L')F.lost.add(1);else if(t[4]!=='all')F.state.add(+t[4]);render()};
+    const isAll = t[4]==='all';
+    c.classList.toggle('on', isAll ? F.st.size===0 : (F.st.size===1 && F.st.has(t[4])));
+    c.onclick=()=>{
+      F.st.clear();
+      if(!isAll){
+        const match = (D.status||[]).find(s=>String(s).trim().toLowerCase()===t[4]) || t[4];
+        F.st.add(match);
+      }
+      render();
+    };
   });
 }
 function quant(rows,q){const c=new Array(48).fill(0);let N=0;rows.forEach(r=>{c[r.bin]+=r.n;N+=r.n});let a=0;for(let i=0;i<48;i++){a+=c[i];if(a>=N*q)return i+.5}return 0}
@@ -839,7 +845,6 @@ function rawRender(){
   const H=D.hubs,n=RAW.t.length,out=[];
   const sets=[['zone',i=>H.z[RAW.h[i]]],['gm',i=>H.g[RAW.h[i]]],['hub',i=>H.name[RAW.h[i]]],['sat',i=>H.s[RAW.h[i]]],['st',i=>D.status[RAW.st[i]]],['zt',i=>RAW.zt[i]<0?'n/a':D.zonetype[RAW.zt[i]]],['mh',i=>D.mh[RAW.mh[i]]],['cut',i=>D.cuts[RAW.c[i]]],['state',i=>RAW.p[i]],['lost',i=>RAW.l[i]]].filter(x=>F[x[0]].size);
   for(let i=0;i<n;i++){
-    if(isExcludedMH(D.mh[RAW.mh[i]])) continue;
     let ok=true;for(const [k,f] of sets){if(!F[k].has(f(i))){ok=false;break}}if(!ok)continue;
     if(TEXT&&!(RAW.t[i]+' '+H.name[RAW.h[i]]+' '+H.g[RAW.h[i]]+' '+D.mh[RAW.mh[i]]+' '+(RAW.s[i]<0?'':RAW.sellers[RAW.s[i]])).toLowerCase().includes(TEXT))continue;
     out.push(i);
