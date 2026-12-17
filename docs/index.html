@@ -280,6 +280,10 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <script>
 const $=s=>document.querySelector(s), fmt=n=>Math.round(n).toLocaleString('en-US'), pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'–', f1=n=>n==null||isNaN(n)?'–':n.toFixed(1);
 const BC=['var(--b0)','var(--b1)','var(--b2)','var(--b3)','var(--b4)','var(--b5)'];
+const isExcludedMH = name => {
+  const s = String(name || '').toUpperCase();
+  return s.includes('GMH') || s.includes('VMH');
+};
 let D=null,IDX=null,ROWS=[],BL=[],PREV=null;
 const F={zone:new Set,gm:new Set,hub:new Set,st:new Set,state:new Set,lost:new Set,sat:new Set,zt:new Set,mh:new Set,cut:new Set};
 const FLAB={zone:'Zone',gm:'GM',hub:'Hub',st:'Status',state:'State',lost:'Status flag',sat:'Satellite',zt:'Zone-type',mh:'Mother hub',cut:'Cut-off'};
@@ -504,12 +508,14 @@ async function load(date){
   const H=D.hubs,R=D.rows;
   ROWS=[];
   for(let idx=0;idx<R.n.length;idx++){
+    const mhName = D.mh[R.mh[idx]];
+    if(isExcludedMH(mhName)) continue;
     const h=R.h[idx],b=R.b[idx];
     let k=0;while(k<e.length&&b>=e[k])k++;
     ROWS.push({
       hi:h,hub:H.name[h],zone:H.z[h],gm:H.g[h],sat:H.s[h],
       st:D.status[R.st[idx]],zt:R.zt[idx]<0?'n/a':D.zonetype[R.zt[idx]],
-      mh:D.mh[R.mh[idx]],cut:D.cuts[R.c[idx]],p:R.p[idx],state:R.p[idx],
+      mh:mhName,cut:D.cuts[R.c[idx]],p:R.p[idx],state:R.p[idx],
       lost:R.l[idx]>0?1:0,bin:b,k,n:R.n[idx],l:R.l[idx],d:R.d[idx]
     });
   }
@@ -833,6 +839,7 @@ function rawRender(){
   const H=D.hubs,n=RAW.t.length,out=[];
   const sets=[['zone',i=>H.z[RAW.h[i]]],['gm',i=>H.g[RAW.h[i]]],['hub',i=>H.name[RAW.h[i]]],['sat',i=>H.s[RAW.h[i]]],['st',i=>D.status[RAW.st[i]]],['zt',i=>RAW.zt[i]<0?'n/a':D.zonetype[RAW.zt[i]]],['mh',i=>D.mh[RAW.mh[i]]],['cut',i=>D.cuts[RAW.c[i]]],['state',i=>RAW.p[i]],['lost',i=>RAW.l[i]]].filter(x=>F[x[0]].size);
   for(let i=0;i<n;i++){
+    if(isExcludedMH(D.mh[RAW.mh[i]])) continue;
     let ok=true;for(const [k,f] of sets){if(!F[k].has(f(i))){ok=false;break}}if(!ok)continue;
     if(TEXT&&!(RAW.t[i]+' '+H.name[RAW.h[i]]+' '+H.g[RAW.h[i]]+' '+D.mh[RAW.mh[i]]+' '+(RAW.s[i]<0?'':RAW.sellers[RAW.s[i]])).toLowerCase().includes(TEXT))continue;
     out.push(i);
