@@ -277,6 +277,20 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <div class="grid g2"><div class="card"><h3>5. Mother-hub wise <span class="tools" data-t="mh"></span></h3><div class="tw" id="t_mh"></div></div>
 <div class="card"><h3>6. Top sellers <span class="tools" data-t="seller"></span></h3><div class="d">Top 40 sellers overall, filtered by hub/zone/GM selections</div><div class="tw" id="t_seller"></div></div></div>
 
+<div class="sec">Hub cutoff times (cutoffFile.csv)</div>
+<div class="grid g21">
+  <div class="card">
+    <h3>Hubs by cutoff time <span class="hint" id="cut-meta"></span></h3>
+    <div class="d">Click any cutoff bar to filter the hub table on the right · scroll horizontally to see all slots</div>
+    <div class="chart-scroll"><div id="c_cutoff_map"></div></div>
+  </div>
+  <div class="card">
+    <h3>Hub cutoff lookup <span class="tools"><button id="cut-clr" style="display:none">Clear slot</button></span></h3>
+    <div class="d"><input id="cut-q" placeholder="Filter hub or mother hub…" style="width:100%;padding:5px 9px;font-size:12px"></div>
+    <div class="tw" id="t_cutoffs" style="max-height:320px"></div>
+  </div>
+</div>
+
 <footer id="foot"></footer>
 </div>
 <div id="tip"></div>
@@ -808,6 +822,56 @@ $('#rawcsv').onclick=()=>{
   a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));
   a.download=`raw_${D.meta.date}.csv`;a.click();
 };
+
+/* ---------- Cutoff visual (from root cutoffFile.csv -> data/cutoffs.json) ---------- */
+let CUTDATA=null, CUTSEL='', CUTQ='';
+async function loadCutoffs(){
+  try{
+    const res = await fetch('data/cutoffs.json?'+Date.now());
+    if(!res.ok) throw new Error('missing');
+    CUTDATA = await res.json();
+    $('#cut-meta').textContent = `${fmt(CUTDATA.total_hubs)} hubs · ${fmt(CUTDATA.total_lanes)} lanes`;
+    renderCutoffs();
+  }catch(e){
+    $('#c_cutoff_map').innerHTML='<div class="hint" style="padding:18px">Run <code>python build.py</code> with <code>cutoffFile.csv</code> in root to generate <code>docs/data/cutoffs.json</code>.</div>';
+  }
+}
+function renderCutoffs(){
+  if(!CUTDATA) return;
+  const slots=CUTDATA.slots, H=250, pad={l:42,r:24,t:26,b:68};
+  const W=Math.max(680, slots.length*44+pad.l+pad.r);
+  const mx=Math.max(1,...slots.map(s=>s.hubs));
+  const bw=(W-pad.l-pad.r)/Math.max(1,slots.length);
+  const top=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));
+  let s=axis(top,H,pad,W);
+  slots.forEach((x,i)=>{
+    const hh=H-pad.t-pad.b, bh=hh*x.hubs/top, X=pad.l+i*bw, active=CUTSEL===x.cutoff;
+    s+=`<g class="rect" style="cursor:pointer" data-ct="${x.cutoff}" data-tip="<b>${x.cutoff}</b><br>${fmt(x.hubs)} unique hubs">
+      <rect x="${X+4}" y="${H-pad.b-bh}" width="${Math.max(6,bw-8)}" height="${bh}" rx="3" fill="${active?'var(--s2)':'var(--s1)'}" ${active?'stroke="var(--ink)" stroke-width="1.5"':''}/>
+      <rect x="${X}" y="${pad.t}" width="${bw}" height="${hh}" fill="transparent"/>
+      <text x="${X+bw/2}" y="${H-pad.b-bh-5}" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:var(--ink)">${x.hubs}</text>
+      <text transform="translate(${X+bw/2},${H-pad.b+10}) rotate(45)" text-anchor="start" style="font-size:10px;${active?'font-weight:800;fill:var(--accent)':''}">${x.cutoff.slice(0,5)}</text>
+    </g>`;
+  });
+  $('#c_cutoff_map').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;display:block">${s}</svg>`;
+  $('#c_cutoff_map').querySelectorAll('g[data-ct]').forEach(g=>g.onclick=()=>{
+    CUTSEL = CUTSEL===g.dataset.ct ? '' : g.dataset.ct;
+    $('#cut-clr').style.display = CUTSEL ? 'inline-block' : 'none';
+    renderCutoffs();
+  });
+
+  const list = CUTDATA.lanes.filter(r =>
+    (!CUTSEL || r.cutoff===CUTSEL) &&
+    (!CUTQ || (r.hub+' '+r.mh+' '+r.cutoff).toLowerCase().includes(CUTQ))
+  ).slice(0, 300);
+  $('#t_cutoffs').innerHTML=`<table><thead><tr><th>Hub</th><th>Mother Hub</th><th>Cutoff</th><th>S2H</th></tr></thead><tbody>${
+    list.map(r=>`<tr style="cursor:default"><td class="name" title="${r.hub}">${r.hub}</td><td class="name" style="text-align:right" title="${r.mh}">${r.mh||'—'}</td><td style="font-weight:700">${r.cutoff}</td><td>${r.s2h}</td></tr>`).join('')
+    || '<tr><td colspan="4">No matching hubs</td></tr>'
+  }</tbody></table>`;
+}
+$('#cut-q').oninput=e=>{CUTQ=e.target.value.trim().toLowerCase();renderCutoffs()};
+$('#cut-clr').onclick=()=>{CUTSEL='';$('#cut-clr').style.display='none';renderCutoffs()};
+loadCutoffs();
 
 boot();
 </script>
