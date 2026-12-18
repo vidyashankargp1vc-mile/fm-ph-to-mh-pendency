@@ -99,9 +99,13 @@ def process(path):
     }
 
     tot = len(df)
+    st_norm = df["mp_current_status"].fillna("").astype(str).str.strip().str.lower()
     summary = {
         "date": file_date(path, df),
         "total": tot,
+        "ras": int((st_norm == "received_at_seller").sum()),
+        "dtp": int((st_norm == "dispatched_to_ph").sum()),
+        "rap": int((st_norm == "received_at_ph").sum()),
         "pending": int(df.pend.sum()),
         "late": int(tot - df.pend.sum()),
         "lost": int(df.lost.sum()),
