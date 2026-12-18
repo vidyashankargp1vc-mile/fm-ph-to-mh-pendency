@@ -253,6 +253,23 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 
 <div class="sec">Overview</div>
 <div class="grid"><div class="card"><h3>Top hubs (sorted by total breach) <span class="tools"><select id="topn"><option>10</option><option selected>20</option><option>50</option><option value="9999">All</option></select><span data-t="hub" style="display:contents"></span></span></h3><div class="tw" id="t_hub"></div></div></div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Hubs by cutoff time <span class="hint" id="cut-meta"></span></h3>
+    <div class="d">Click any cutoff bar to filter the hub lookup table below · scroll horizontally to see all slots</div>
+    <div class="chart-scroll"><div id="c_cutoff_map"></div></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Hub cutoff lookup <span class="tools"><button id="cut-clr" style="display:none">Clear slot</button></span></h3>
+    <div class="d"><input id="cut-q" placeholder="Filter hub or mother hub…" style="width:100%;max-width:360px;padding:5px 9px;font-size:12px"></div>
+    <div class="tw" id="t_cutoffs" style="max-height:360px"></div>
+  </div>
+</div>
+
 <div class="grid g2">
   <div class="card"><h3>Status split</h3><div class="d">Received at seller vs Dispatched to PH vs Received at PH</div><div class="chart-scroll"><div id="c_donut"></div></div></div>
   <div class="card"><h3>Trend by report date</h3><div class="d">Commit more daily zips to grow this</div><div class="chart-scroll"><div id="c_trend"></div></div></div>
@@ -276,20 +293,6 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <div class="grid"><div class="card"><h3>3. GM wise <span class="tools" data-t="gm"></span></h3><div class="tw" id="t_gm"></div></div></div>
 <div class="grid g2"><div class="card"><h3>5. Mother-hub wise <span class="tools" data-t="mh"></span></h3><div class="tw" id="t_mh"></div></div>
 <div class="card"><h3>6. Top sellers <span class="tools" data-t="seller"></span></h3><div class="d">Top 40 sellers overall, filtered by hub/zone/GM selections</div><div class="tw" id="t_seller"></div></div></div>
-
-<div class="sec">Hub cutoff times (cutoffFile.csv)</div>
-<div class="grid g21">
-  <div class="card">
-    <h3>Hubs by cutoff time <span class="hint" id="cut-meta"></span></h3>
-    <div class="d">Click any cutoff bar to filter the hub table on the right · scroll horizontally to see all slots</div>
-    <div class="chart-scroll"><div id="c_cutoff_map"></div></div>
-  </div>
-  <div class="card">
-    <h3>Hub cutoff lookup <span class="tools"><button id="cut-clr" style="display:none">Clear slot</button></span></h3>
-    <div class="d"><input id="cut-q" placeholder="Filter hub or mother hub…" style="width:100%;padding:5px 9px;font-size:12px"></div>
-    <div class="tw" id="t_cutoffs" style="max-height:320px"></div>
-  </div>
-</div>
 
 <footer id="foot"></footer>
 </div>
