@@ -23,7 +23,6 @@
   --t-seller:linear-gradient(135deg,#15803d,#22c55e);
   --t-dtp:linear-gradient(135deg,#eab308,#fcd34d);
   --t-ph:linear-gradient(135deg,#b91c1c,#ef4444);
-  --t-grey:linear-gradient(135deg,#475569,#64748b);
   --s0:#16a34a;--s1:#f5b800;--s2:#dc2626;
   --pend:#dc2626;--late:#f5b800;--lost:#16a34a;--grid:#e5e7eb;--wall:#fff;--road:#4b5563;
 }
@@ -34,7 +33,6 @@
   --t-seller:linear-gradient(135deg,#166534,#2fd46a);
   --t-dtp:linear-gradient(135deg,#d49a00,#fbd038);
   --t-ph:linear-gradient(135deg,#991b1b,#f04444);
-  --t-grey:linear-gradient(135deg,#334155,#64748b);
   --s0:#22c55e;--s1:#fbbf24;--s2:#ef4444;
   --pend:#ef4444;--late:#fbbf24;--lost:#22c55e;--grid:#222a37;--wall:#1b212c;--road:#2a303b;
 }
@@ -60,7 +58,7 @@ input:focus,select:focus{border-color:var(--accent)}
 .chip b{font-weight:600;color:var(--ink2)}.chip i{cursor:pointer;font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#0002}
 .chip i:hover{background:var(--accent);color:#fff}
 .hint{color:var(--ink3);font-size:12px}
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .kpi{border-radius:16px;padding:18px 20px;color:#fff;cursor:pointer;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;border:2px solid transparent}
 .kpi:hover{transform:translateY(-3px)}.kpi.on{border-color:#fff;box-shadow:0 0 0 3px var(--accent),var(--shadow)}
 .kpi.k1::before{content:"";position:absolute;right:16px;top:14px;width:62px;height:18px;background:radial-gradient(circle at 9px 9px,#22c55e 7px,transparent 8px),radial-gradient(circle at 31px 9px,#f5b800 7px,transparent 8px),radial-gradient(circle at 53px 9px,#ef4444 7px,transparent 8px)}
@@ -72,8 +70,6 @@ input:focus,select:focus{border-color:var(--accent)}
 .k2{background:var(--t-seller)}
 .k3{background:var(--t-dtp);color:#3b2f00}
 .k4{background:var(--t-ph)}
-.k5{background:var(--t-grey);cursor:default}
-.k5:hover{transform:none}
 .minis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0}
 .mini{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
 .mini .l{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em}.mini .v{font-size:22px;font-weight:700;margin-top:2px}
@@ -163,7 +159,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 #bulb{transition:fill .5s}[data-theme=light] #bulb{fill:#fff3b0}[data-theme=dark] #bulb{fill:#4b5563}
 #shade{transition:fill .5s}[data-theme=light] #shade{fill:#f59e0b}[data-theme=dark] #shade{fill:#334155}
 .lamplabel{position:absolute;top:166px;left:0;right:0;text-align:center;font-size:10px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase}
-@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.minis{grid-template-columns:repeat(3,1fr)}.g3,.g2,.g21{grid-template-columns:1fr}.insights{grid-template-columns:1fr 1fr}}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(2,1fr)}.minis{grid-template-columns:repeat(3,1fr)}.g3,.g2,.g21{grid-template-columns:1fr}.insights{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.wrap{padding:14px}header{padding-right:110px}.kpis,.insights,.minis{grid-template-columns:1fr 1fr}h1{font-size:22px}#lampbox{transform:scale(.7);transform-origin:top right;right:8px}}
 @media print{#lampbox,#cone,.bar,.tools{display:none}}
 </style>
@@ -249,7 +245,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <div class="card" id="rawcard">
   <h3><span>7. Shipment-level raw data <span class="hint" id="rawcount"></span></span><span class="tools"><button id="rawtog" aria-expanded="false">▶ Show raw data</button></span></h3>
   <div id="rawbody" style="display:none">
-    <div class="d">Unaltered raw shipments (includes Grey Area rows). Follows every filter above. Click a header to sort.</div>
+    <div class="d">All raw shipments. Follows every filter above. Click a header to sort.</div>
     <div class="tools" style="margin-bottom:8px;align-items:center"><button id="rawcsv">Download filtered CSV</button><span style="flex:1"></span><button id="rawprev">‹ Prev</button><span class="hint" id="rawpg"></span><button id="rawnext">Next ›</button></div>
     <div class="tw" id="t_raw" style="max-height:640px"></div>
   </div>
@@ -258,7 +254,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <div class="sec">Overview</div>
 <div class="grid"><div class="card"><h3>Top hubs (sorted by total breach) <span class="tools"><select id="topn"><option>10</option><option selected>20</option><option>50</option><option value="9999">All</option></select><span data-t="hub" style="display:contents"></span></span></h3><div class="tw" id="t_hub"></div></div></div>
 <div class="grid g2">
-  <div class="card"><h3>Status split</h3><div class="d">Received at seller vs Dispatched to PH vs Received at PH (excl. Grey Area)</div><div class="chart-scroll"><div id="c_donut"></div></div></div>
+  <div class="card"><h3>Status split</h3><div class="d">Received at seller vs Dispatched to PH vs Received at PH</div><div class="chart-scroll"><div id="c_donut"></div></div></div>
   <div class="card"><h3>Trend by report date</h3><div class="d">Commit more daily zips to grow this</div><div class="chart-scroll"><div id="c_trend"></div></div></div>
 </div>
 
@@ -274,7 +270,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
   <div class="card"><h3>Satellite vs non-satellite</h3><div class="d">By current status · scroll to view all</div><div class="chart-scroll"><div id="c_sat"></div></div><div class="legend lgb"></div></div>
 </div>
 
-<div class="sec">Detail tables (same cuts as the daily mail · excl. Grey Area)</div>
+<div class="sec">Detail tables (same cuts as the daily mail)</div>
 <div class="grid g2"><div class="card"><h3>1. Status wise <span class="tools" data-t="status"></span></h3><div class="tw" id="t_status"></div></div>
 <div class="card"><h3>2. Zone wise <span class="tools" data-t="zone"></span></h3><div class="tw" id="t_zone"></div></div></div>
 <div class="grid"><div class="card"><h3>3. GM wise <span class="tools" data-t="gm"></span></h3><div class="tw" id="t_gm"></div></div></div>
@@ -291,8 +287,7 @@ const ST_KEYS=['received_at_seller','dispatched_to_ph','received_at_ph'];
 const ST_LAB=['Received at seller','Dispatched to PH','Received at PH'];
 const SC=['var(--s0)','var(--s1)','var(--s2)'];
 const ST_IDX=Object.fromEntries(ST_KEYS.map((k,i)=>[k,i]));
-const isGreyMH = name => /GMH|VMH|QMH/i.test(String(name||''));
-let D=null,IDX=null,ROWS=[],GREY_ROWS=[],PREV=null;
+let D=null,IDX=null,ROWS=[],PREV=null;
 const F={zone:new Set,gm:new Set,hub:new Set,st:new Set,sat:new Set,zt:new Set,mh:new Set};
 const FLAB={zone:'Zone',gm:'GM',hub:'Hub',st:'Status',sat:'Satellite',zt:'Zone-type',mh:'Mother hub'};
 let SORT={},TEXT='';
@@ -489,26 +484,22 @@ async function load(date){
   PREV=i>0?IDX.summary[i-1]:null;
   const H=D.hubs,R=D.rows;
   ROWS=[];
-  GREY_ROWS=[];
   for(let idx=0;idx<R.n.length;idx++){
     const h=R.h[idx];
     const stVal = D.status[R.st[idx]];
     const stLow = String(stVal||'').trim().toLowerCase();
     const sk = ST_IDX[stLow] !== undefined ? ST_IDX[stLow] : -1;
     const mhVal = D.mh[R.mh[idx]];
-    const isGrey = (R.grey ? !!R.grey[idx] : (sk===2 && isGreyMH(mhVal)));
-    const rec = {
+    ROWS.push({
       hi:h,hub:H.name[h],zone:H.z[h],gm:H.g[h],sat:H.s[h],
       st:stVal,sk,
       zt:R.zt[idx]<0?'n/a':D.zonetype[R.zt[idx]],
-      mh:mhVal,n:R.n[idx],grey:isGrey
-    };
-    if(isGrey) GREY_ROWS.push(rec);
-    else ROWS.push(rec);
+      mh:mhVal,n:R.n[idx]
+    });
   }
   document.title='FM Dispatch Breach';
   $('#metaline').innerHTML=`Report <b>${D.meta.date}</b> · snapshot <b>${D.meta.snapshot}</b> · source <code>${D.meta.source}</code>`;
-  $('#foot').textContent=`${fmt(D.meta.rows)} unique shipments (${fmt(D.meta.dupes_removed)} duplicate tracking IDs removed from ${fmt(D.meta.rows_raw)} rows) · Grey Area excluded from totals & views`;
+  $('#foot').textContent=`${fmt(D.meta.rows)} unique shipments (${fmt(D.meta.dupes_removed)} duplicate tracking IDs removed from ${fmt(D.meta.rows_raw)} rows)`;
   render();
   if($('#rawbody').style.display!=='none'){await rawLoad();rawRender()}
 }
@@ -546,8 +537,7 @@ function toggle(dim,v){
 /* ---------- Render ---------- */
 function render(){
   const rows=ROWS.filter(pass),T=tot(rows);
-  const greyN=GREY_ROWS.filter(pass).reduce((a,r)=>a+r.n,0);
-  chips();scene(T);kpis(T,greyN);minis(rows,T,greyN);insights(rows,T,greyN);
+  chips();scene(T);kpis(T);minis(rows,T);insights(rows,T);
   donut(T);trend();
   hstack('#c_zone',agg(r=>r.zone,rows).sort((a,b)=>b.n-a.n),'zone');
   hstack('#c_status',agg(r=>r.st,rows).sort((a,b)=>b.n-a.n),'st');
@@ -588,20 +578,18 @@ function countUp(el,to){
   const from=+el.dataset.v||0;el.dataset.v=to;const t0=performance.now();
   (function f(t){const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(f)})(t0);
 }
-function kpis(T,greyN){
+function kpis(T){
   const [ras,dtp,rap]=T.s;
   const tiles=[
-    ['k1','Total breach',T.n,'Excl. Grey Area','all',true],
-    ['k2','Received at seller',ras,pc(ras,T.n)+' of breaches','received_at_seller',true],
-    ['k3','Dispatched to PH',dtp,pc(dtp,T.n)+' of breaches','dispatched_to_ph',true],
-    ['k4','Received at PH',rap,pc(rap,T.n)+' (excl. Grey Area)','received_at_ph',true],
-    ['k5','Grey Area',greyN,'GMH/VMH/QMH or TC (excl.)','__grey__',false]
+    ['k1','Total breach',T.n,'All statuses','all'],
+    ['k2','Received at seller',ras,pc(ras,T.n)+' of breaches','received_at_seller'],
+    ['k3','Dispatched to PH',dtp,pc(dtp,T.n)+' of breaches','dispatched_to_ph'],
+    ['k4','Received at PH',rap,pc(rap,T.n)+' of breaches','received_at_ph']
   ];
   const el=$('#kpis');
   if(!el.children.length)el.innerHTML=tiles.map(t=>`<div class="kpi ${t[0]}"><div class="l"></div><div class="v">0</div><div class="s"></div></div>`).join('');
   tiles.forEach((t,i)=>{
     const c=el.children[i];c.querySelector('.l').textContent=t[1];c.querySelector('.s').textContent=t[3];countUp(c.querySelector('.v'),t[2]);
-    if(!t[5]){c.onclick=null;return;}
     const isAll = t[4]==='all';
     const match = (D.status||[]).find(s=>String(s).trim().toLowerCase()===t[4]) || t[4];
     c.classList.toggle('on', isAll ? F.st.size===0 : (F.st.size===1 && F.st.has(match)));
@@ -612,7 +600,7 @@ function kpis(T,greyN){
     };
   });
 }
-function minis(rows,T,greyN){
+function minis(rows,T){
   const hubs=new Set(rows.map(r=>r.hi)).size;
   const gms=new Set(rows.map(r=>r.gm)).size;
   const mhs=new Set(rows.map(r=>r.mh)).size;
@@ -622,16 +610,15 @@ function minis(rows,T,greyN){
     ['Received at PH %',pc(T.s[2],T.n)],
     ['Hubs breaching',fmt(hubs)],
     ['GMs impacted',fmt(gms)],
-    ['Grey Area (excl.)',fmt(greyN)]
+    ['Mother hubs',fmt(mhs)]
   ];
   $('#minis').innerHTML=m.map(x=>`<div class="mini"><div class="l">${x[0]}</div><div class="v">${x[1]}</div></div>`).join('');
 }
 
-function insights(rows,T,greyN){
+function insights(rows,T){
   const out=[];const add=(c,i,h)=>out.push(`<div class="ins ${c}"><div class="ic">${i}</div><div>${h}</div></div>`);
   if(!T.n){$('#insights').innerHTML='<div class="ins info"><div class="ic">ℹ️</div><div>No shipments match the current filters.</div></div>';return}
-  add(T.s[2]/T.n>.3?'bad':'warn','🚨',`<b>${fmt(T.n)}</b> shipments (excl. Grey Area): <b>${fmt(T.s[0])}</b> (${pc(T.s[0],T.n)}) received at seller, <b>${fmt(T.s[1])}</b> (${pc(T.s[1],T.n)}) dispatched to PH, <b>${fmt(T.s[2])}</b> (${pc(T.s[2],T.n)}) received at PH.`);
-  if(greyN>0)add('info','⚪',`<b>${fmt(greyN)}</b> received_at_ph shipments are flagged as <b>Grey Area</b> (GMH/VMH/QMH or TC) and excluded from totals &amp; charts.`);
+  add(T.s[2]/T.n>.3?'bad':'warn','🚨',`<b>${fmt(T.n)}</b> shipments: <b>${fmt(T.s[0])}</b> (${pc(T.s[0],T.n)}) received at seller, <b>${fmt(T.s[1])}</b> (${pc(T.s[1],T.n)}) dispatched to PH, <b>${fmt(T.s[2])}</b> (${pc(T.s[2],T.n)}) received at PH.`);
   const z=agg(r=>r.zone,rows).sort((a,b)=>b.n-a.n);if(z.length)add('info','🧭',`<b>${z[0].key}</b> zone carries ${pc(z[0].n,T.n)} of breaches${z[1]?`, followed by <b>${z[1].key}</b> (${pc(z[1].n,T.n)})`:''}.`);
   const g=agg(r=>r.gm,rows).sort((a,b)=>b.n-a.n);if(g.length){const t3=g.slice(0,3).reduce((a,x)=>a+x.n,0);add('warn','👤',`<b>${g[0].key}</b> owns the most breaches (${fmt(g[0].n)}, ${pc(g[0].n,T.n)}). Top 3 GMs = <b>${pc(t3,T.n)}</b> of the total.`)}
   const h=agg(r=>r.hub,rows).sort((a,b)=>b.n-a.n);if(h.length){const t10=h.slice(0,10).reduce((a,x)=>a+x.n,0);add('info','🏭',`Top 10 hubs drive <b>${pc(t10,T.n)}</b> of breaches. Worst: <b>${h[0].key}</b> (${fmt(h[0].n)}).`)}
