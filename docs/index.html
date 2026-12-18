@@ -255,6 +255,14 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 
 <div class="grid">
   <div class="card">
+    <h3>Trend by report date</h3>
+    <div class="d">Day-wise breach trend for Total and all 3 statuses with data labels</div>
+    <div class="chart-scroll"><div id="c_trend"></div></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
     <h3>GM wise <span class="tools" data-t="gm"></span></h3>
     <div class="tw" id="t_gm"></div>
   </div>
@@ -264,14 +272,6 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
   <div class="card">
     <h3>Top hubs (sorted by total breach) <span class="tools"><select id="topn"><option>10</option><option selected>20</option><option>50</option><option value="9999">All</option></select><span data-t="hub" style="display:contents"></span></span></h3>
     <div class="tw" id="t_hub"></div>
-  </div>
-</div>
-
-<div class="grid">
-  <div class="card">
-    <h3>Trend by report date</h3>
-    <div class="d">Day-wise breach trend with data labels · commit more daily zips to grow this</div>
-    <div class="chart-scroll"><div id="c_trend"></div></div>
   </div>
 </div>
 
@@ -412,7 +412,16 @@ const MOCK_DATA = (function(){
     }
 
     return {
-      summary: {date, total: totalN, pending: totalN, late: 0, lost: 0},
+      summary: {
+        date,
+        total: totalN,
+        ras: rows.n.reduce((a,v,i)=>a+(rows.st[i]===0?v:0),0),
+        dtp: rows.n.reduce((a,v,i)=>a+(rows.st[i]===1?v:0),0),
+        rap: rows.n.reduce((a,v,i)=>a+(rows.st[i]===2?v:0),0),
+        pending: totalN,
+        late: 0,
+        lost: 0
+      },
       data: {
         meta: {
           date, snapshot: date + ' 10:15 IST', source: `fm_breach_${date.replace(/-/g,'')}.zip`,
@@ -583,9 +592,9 @@ function render(){
   syncDropdowns();
   const rows=ROWS.filter(pass),T=tot(rows);
   chips();scene(T);kpis(T);minis(rows,T);insights(rows,T);
+  trend();
   table('gm','GM',agg(r=>r.gm,rows),'gm');
   table('hub','Hub',agg(r=>r.hub,rows),'hub',+$('#topn').value);
-  trend();
   hstack('#c_zone',agg(r=>r.zone,rows).sort((a,b)=>b.n-a.n),'zone');
   hstack('#c_zt',agg(r=>r.zt,rows).sort((a,b)=>b.n-a.n),'zt');
   hstack('#c_sat',agg(r=>r.sat,rows).sort((a,b)=>b.n-a.n),'sat');
@@ -685,21 +694,44 @@ function axis(maxv,h,pad,w){
 function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1))),m=x/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p}
 
 function trend(){
-  const S=IDX.summary,H=280,pad={l:56,r:56,t:36,b:44};
-  const W=Math.max(1080,S.length*96+pad.l+pad.r);
-  let mx=Math.max(...S.map(x=>x.total))||1;
+  const S=IDX.summary,H=300,pad={l:56,r:56,t:36,b:44};
+  const W=Math.max(1080,S.length*110+pad.l+pad.r);
+  const series=[
+    ['total','var(--accent)','Total breach',x=>x.total||0],
+    ['ras','var(--s0)','Received at seller',x=>x.ras!=null?x.ras:(x.date===D.meta.date?tot(ROWS).s[0]:null)],
+    ['dtp','var(--s1)','Dispatched to PH',x=>x.dtp!=null?x.dtp:(x.date===D.meta.date?tot(ROWS).s[1]:null)],
+    ['rap','var(--s2)','Received at PH',x=>x.rap!=null?x.rap:(x.date===D.meta.date?tot(ROWS).s[2]:null)]
+  ];
+  let allVals=[1];
+  series.forEach(sr=>S.forEach(x=>{const v=sr[3](x);if(v!=null)allVals.push(v);}));
+  let mx=Math.max(...allVals);
   mx=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));
   let s=axis(mx,H,pad,W);
   const X=i=>S.length===1?W/2:pad.l+(W-pad.l-pad.r)*i/(S.length-1);
   const Y=v=>pad.t+(H-pad.t-pad.b)*(1-v/mx);
-  if(S.length>1)s+=`<polyline fill="none" stroke="var(--accent)" stroke-width="3" points="${S.map((x,i)=>X(i)+','+Y(x.total)).join(' ')}"/>`;
-  S.forEach((x,i)=>{
-    const cx=X(i),cy=Y(x.total),cur=x.date===D.meta.date;
-    s+=`<circle class="rect" cx="${cx}" cy="${cy}" r="${cur?7:5}" fill="${cur?'var(--s2)':'var(--accent)'}" stroke="var(--card-solid)" stroke-width="2" data-tip="<b>${x.date}</b><br>Total breach: ${fmt(x.total)}"/>`;
-    s+=`<text x="${cx}" y="${cy-12}" text-anchor="middle" style="font-size:11px;font-weight:800;fill:var(--ink)">${fmt(x.total)}</text>`;
-    s+=`<text x="${cx}" y="${H-14}" text-anchor="middle" style="font-size:11px;${cur?'font-weight:800;fill:var(--accent)':''}">${x.date}</text>`;
+
+  series.forEach(([k,color,label,getter])=>{
+    const pts=[];
+    S.forEach((x,i)=>{
+      const v=getter(x);
+      if(v!=null) pts.push({i,x,v,cx:X(i),cy:Y(v)});
+    });
+    if(pts.length>1){
+      s+=`<polyline fill="none" stroke="${color}" stroke-width="${k==='total'?3:2.2}" points="${pts.map(p=>p.cx+','+p.cy).join(' ')}"/>`;
+    }
+    pts.forEach(p=>{
+      const cur=p.x.date===D.meta.date;
+      s+=`<circle class="rect" cx="${p.cx}" cy="${p.cy}" r="${cur?6:4.5}" fill="${color}" stroke="var(--card-solid)" stroke-width="2" data-tip="<b>${p.x.date}</b><br>${label}: ${fmt(p.v)}"/>`;
+      s+=`<text x="${p.cx}" y="${p.cy-(k==='total'?12:9)}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:${k==='total'?'var(--ink)':color}">${fmt(p.v)}</text>`;
+    });
   });
-  $('#c_trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;display:block">${s}</svg><div class="legend"><span><i style="background:var(--accent)"></i>Total breach (day-wise)</span><span><i style="background:var(--s2)"></i>Selected report date</span></div>`;
+
+  S.forEach((x,i)=>{
+    const cur=x.date===D.meta.date;
+    s+=`<text x="${X(i)}" y="${H-14}" text-anchor="middle" style="font-size:11px;${cur?'font-weight:800;fill:var(--accent)':''}">${x.date}</text>`;
+  });
+
+  $('#c_trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;display:block">${s}</svg><div class="legend">${series.map(([k,c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>`;
 }
 
 function hstack(sel,items,dim){
