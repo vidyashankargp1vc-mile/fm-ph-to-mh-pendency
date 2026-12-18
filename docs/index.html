@@ -52,8 +52,9 @@ h1 span{background:linear-gradient(90deg,#16a34a,#f5b800 55%,#ef4444);-webkit-ba
 select,button,input{font:inherit;color:var(--ink);background:var(--card-solid);border:1px solid var(--line);border-radius:10px;padding:6px 10px;outline:none}
 button{cursor:pointer;transition:.15s}button:hover{border-color:var(--accent);color:var(--accent)}
 input:focus,select:focus{border-color:var(--accent)}
-.bar{padding-right:120px!important;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px;position:sticky;top:0;z-index:20;padding:10px 12px;border-radius:14px;background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--shadow)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.bar{padding-right:120px!important;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px;position:sticky;top:0;z-index:20;padding:10px 12px;border-radius:14px;background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.bar select{padding:5px 8px;font-size:12px;max-width:155px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;width:100%}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 6px 3px 10px;border-radius:99px;background:var(--sel);color:var(--ink);font-size:12px;border:1px solid var(--accent)}
 .chip b{font-weight:600;color:var(--ink2)}.chip i{cursor:pointer;font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#0002}
 .chip i:hover{background:var(--accent);color:#fff}
@@ -185,25 +186,19 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 <div class="wrap">
 <svg id="scene" viewBox="0 0 1200 135" role="img" aria-label="Animation: shipments moving from seller to PH">
  <defs><g id="tempo"><rect x="0" y="-24" width="46" height="21" rx="3" fill="#f5b800" stroke="#0005"/><path d="M46 -24h13l9 12v9h-22z" fill="#f5b800" stroke="#0005"/><path d="M52 -21h6l5 8h-11z" fill="#cfe9ff"/><circle cx="12" cy="-3" r="6" fill="#111"/><circle cx="57" cy="-3" r="6" fill="#111"/><circle cx="12" cy="-3" r="2" fill="#aaa"/><circle cx="57" cy="-3" r="2" fill="#aaa"/></g></defs>
- <!-- Road -->
  <rect class="rd" x="0" y="112" width="1200" height="22" rx="4"/><line class="dash" x1="0" x2="1200" y1="123" y2="123"/>
- <!-- Warehouse -->
  <rect class="wall" x="18" y="34" width="310" height="78"/><path class="roof" d="M10 34L173 8L336 34Z"/>
  <text x="173" y="29" text-anchor="middle" fill="#fff" style="font-size:12px;font-weight:800;letter-spacing:.3em">WAREHOUSE</text>
  <rect class="bay" x="34" y="46" width="170" height="66"/><g id="whbox"></g>
  <rect class="bay" x="222" y="62" width="48" height="50"/><rect class="bay" x="278" y="62" width="40" height="50"/>
  <text x="119" y="43" text-anchor="middle" style="font-size:9px;font-weight:700;fill:var(--s0)" class="stop">⏳ AT SELLER</text>
- <!-- Parked tempo -->
  <g transform="translate(224,112)"><g class="idle"><use href="#tempo"/><rect class="pk-r" x="4" y="-35" width="11" height="11"/><rect class="pk-r" x="17" y="-35" width="11" height="11" style="animation-delay:-.7s"/><rect class="pk-r" x="30" y="-35" width="11" height="11" style="animation-delay:-1.4s"/><rect class="pk-r" x="10" y="-46" width="11" height="11" style="animation-delay:-.3s"/><rect class="pk-r" x="23" y="-46" width="11" height="11" style="animation-delay:-1s"/></g>
   <circle class="puff" cx="-2" cy="-6" r="4"/><circle class="puff" cx="-2" cy="-6" r="4" style="animation-delay:-1s"/></g>
- <!-- Traffic light -->
  <rect x="352" y="60" width="5" height="52" fill="#4b5563"/><rect x="342" y="12" width="25" height="52" rx="6" fill="#111827" stroke="#374151"/>
  <circle class="Lr" cx="354.5" cy="24" r="6.5" fill="#ef4444"/><circle class="Ly" cx="354.5" cy="38" r="6.5" fill="#facc15"/><circle class="Lg" cx="354.5" cy="52" r="6.5" fill="#22c55e"/>
- <!-- Route tempos -->
  <g transform="translate(380,114)"><g class="drive"><g class="bump"><use href="#tempo"/><rect class="pk-y" x="6" y="-35" width="11" height="11"/><rect class="pk-y" x="20" y="-35" width="11" height="11"/><rect class="pk-y" x="33" y="-35" width="11" height="11"/></g></g></g>
  <g transform="translate(380,114)"><g class="drive d2"><g class="bump"><use href="#tempo"/><rect class="pk-y" x="8" y="-35" width="11" height="11"/><rect class="pk-y" x="22" y="-35" width="11" height="11"/></g></g></g>
  <g transform="translate(380,114)"><g class="drive d3"><g class="bump"><use href="#tempo"/><rect class="pk-y" x="14" y="-35" width="11" height="11"/></g></g></g>
- <!-- Route destinations -->
  <g fill="#dc2626"><path d="M1090 80a11 11 0 1 1 22 0c0 9-11 22-11 22s-11-13-11-22z"/><path d="M1000 84a9 9 0 1 1 18 0c0 7-9 18-9 18s-9-11-9-18z"/><path d="M910 88a8 8 0 1 1 16 0c0 6-8 15-8 15s-8-9-8-15z"/></g>
  <g fill="#fff"><circle cx="1101" cy="80" r="4"/><circle cx="1009" cy="84" r="3.5"/><circle cx="918" cy="88" r="3"/></g>
  <text x="430" y="70" style="font-size:11px;font-weight:700;fill:var(--late)">→ DISPATCHED TO PH</text>
@@ -230,9 +225,14 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 </header>
 
 <div class="bar">
-  <div class="chips" id="chips"><span class="hint">Click any KPI tile, table row or chart bar to cross-filter the whole dashboard</span></div>
-  <input id="q" placeholder="Search hub / GM / seller…" style="min-width:200px">
+  <select id="f_zone" title="Filter by Zone"><option value="">All Zones</option></select>
+  <select id="f_hub" title="Filter by Hub"><option value="">All Hubs</option></select>
+  <select id="f_gm" title="Filter by GM"><option value="">All GMs</option></select>
+  <select id="f_rm" title="Filter by RM"><option value="">All RMs</option></select>
+  <select id="f_am" title="Filter by AM"><option value="">All AMs</option></select>
+  <input id="q" placeholder="Search hub / GM / seller…" style="min-width:190px;flex:1">
   <button id="clr">Clear filters</button>
+  <div class="chips" id="chips"><span class="hint">Click any KPI tile, table row or chart bar to cross-filter the whole dashboard</span></div>
 </div>
 
 <div class="kpis" id="kpis"></div>
@@ -243,7 +243,7 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 
 <div class="sec">Raw data</div>
 <div class="card" id="rawcard">
-  <h3><span>7. Shipment-level raw data <span class="hint" id="rawcount"></span></span><span class="tools"><button id="rawtog" aria-expanded="false">▶ Show raw data</button></span></h3>
+  <h3><span>Shipment-level raw data <span class="hint" id="rawcount"></span></span><span class="tools"><button id="rawtog" aria-expanded="false">▶ Show raw data</button></span></h3>
   <div id="rawbody" style="display:none">
     <div class="d">All raw shipments. Follows every filter above. Click a header to sort.</div>
     <div class="tools" style="margin-bottom:8px;align-items:center"><button id="rawcsv">Download filtered CSV</button><span style="flex:1"></span><button id="rawprev">‹ Prev</button><span class="hint" id="rawpg"></span><button id="rawnext">Next ›</button></div>
@@ -252,47 +252,72 @@ footer{margin-top:30px;color:var(--ink3);font-size:12px;text-align:center}
 </div>
 
 <div class="sec">Overview</div>
-<div class="grid"><div class="card"><h3>Top hubs (sorted by total breach) <span class="tools"><select id="topn"><option>10</option><option selected>20</option><option>50</option><option value="9999">All</option></select><span data-t="hub" style="display:contents"></span></span></h3><div class="tw" id="t_hub"></div></div></div>
 
 <div class="grid">
   <div class="card">
-    <h3>Hubs by cutoff time <span class="hint" id="cut-meta"></span></h3>
-    <div class="d">Click any cutoff bar to filter the hub lookup table below · scroll horizontally to see all slots</div>
-    <div class="chart-scroll"><div id="c_cutoff_map"></div></div>
+    <h3>GM wise <span class="tools" data-t="gm"></span></h3>
+    <div class="tw" id="t_gm"></div>
   </div>
 </div>
 
 <div class="grid">
   <div class="card">
-    <h3>Hub cutoff lookup <span class="tools"><button id="cut-clr" style="display:none">Clear slot</button></span></h3>
+    <h3>Top hubs (sorted by total breach) <span class="tools"><select id="topn"><option>10</option><option selected>20</option><option>50</option><option value="9999">All</option></select><span data-t="hub" style="display:contents"></span></span></h3>
+    <div class="tw" id="t_hub"></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Trend by report date</h3>
+    <div class="d">Day-wise breach trend with data labels · commit more daily zips to grow this</div>
+    <div class="chart-scroll"><div id="c_trend"></div></div>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h3>Zone × status</h3>
+    <div class="d">Click a bar to filter · scroll to view all</div>
+    <div class="chart-scroll"><div id="c_zone"></div></div>
+    <div class="legend lgb"></div>
+  </div>
+  <div class="card">
+    <h3>Zone-type (B1…B10, zonal)</h3>
+    <div class="d">By current status · scroll to view all</div>
+    <div class="chart-scroll"><div id="c_zt"></div></div>
+    <div class="legend lgb"></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Satellite vs non-satellite</h3>
+    <div class="d">By current status · scroll to view all</div>
+    <div class="chart-scroll"><div id="c_sat"></div></div>
+    <div class="legend lgb"></div>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Hub cutoff lookup <span class="hint" id="cut-meta"></span></h3>
     <div class="d"><input id="cut-q" placeholder="Filter hub or mother hub…" style="width:100%;max-width:360px;padding:5px 9px;font-size:12px"></div>
     <div class="tw" id="t_cutoffs" style="max-height:360px"></div>
   </div>
 </div>
 
 <div class="grid g2">
-  <div class="card"><h3>Status split</h3><div class="d">Received at seller vs Dispatched to PH vs Received at PH</div><div class="chart-scroll"><div id="c_donut"></div></div></div>
-  <div class="card"><h3>Trend by report date</h3><div class="d">Commit more daily zips to grow this</div><div class="chart-scroll"><div id="c_trend"></div></div></div>
+  <div class="card">
+    <h3>Mother-hub wise <span class="tools" data-t="mh"></span></h3>
+    <div class="tw" id="t_mh"></div>
+  </div>
+  <div class="card">
+    <h3>Top sellers <span class="tools" data-t="seller"></span></h3>
+    <div class="d">Top 40 sellers overall, filtered by hub/zone/GM/RM/AM selections</div>
+    <div class="tw" id="t_seller"></div>
+  </div>
 </div>
-
-<!-- Row 2: Zone x status & Current status -->
-<div class="grid g2">
-  <div class="card"><h3>Zone × status</h3><div class="d">Click a bar to filter · scroll to view all</div><div class="chart-scroll"><div id="c_zone"></div></div><div class="legend lgb"></div></div>
-  <div class="card"><h3>Current status</h3><div class="d">Where shipments sit right now · scroll to view all</div><div class="chart-scroll"><div id="c_status"></div></div><div class="legend lgb"></div></div>
-</div>
-
-<!-- Row 3: Zone-type & Satellite -->
-<div class="grid g2">
-  <div class="card"><h3>Zone-type (B1…B10, zonal)</h3><div class="d">By current status · scroll to view all</div><div class="chart-scroll"><div id="c_zt"></div></div><div class="legend lgb"></div></div>
-  <div class="card"><h3>Satellite vs non-satellite</h3><div class="d">By current status · scroll to view all</div><div class="chart-scroll"><div id="c_sat"></div></div><div class="legend lgb"></div></div>
-</div>
-
-<div class="sec">Detail tables (same cuts as the daily mail)</div>
-<div class="grid g2"><div class="card"><h3>1. Status wise <span class="tools" data-t="status"></span></h3><div class="tw" id="t_status"></div></div>
-<div class="card"><h3>2. Zone wise <span class="tools" data-t="zone"></span></h3><div class="tw" id="t_zone"></div></div></div>
-<div class="grid"><div class="card"><h3>3. GM wise <span class="tools" data-t="gm"></span></h3><div class="tw" id="t_gm"></div></div></div>
-<div class="grid g2"><div class="card"><h3>5. Mother-hub wise <span class="tools" data-t="mh"></span></h3><div class="tw" id="t_mh"></div></div>
-<div class="card"><h3>6. Top sellers <span class="tools" data-t="seller"></span></h3><div class="d">Top 40 sellers overall, filtered by hub/zone/GM selections</div><div class="tw" id="t_seller"></div></div></div>
 
 <footer id="foot"></footer>
 </div>
@@ -305,30 +330,30 @@ const ST_LAB=['Received at seller','Dispatched to PH','Received at PH'];
 const SC=['var(--s0)','var(--s1)','var(--s2)'];
 const ST_IDX=Object.fromEntries(ST_KEYS.map((k,i)=>[k,i]));
 let D=null,IDX=null,ROWS=[],PREV=null;
-const F={zone:new Set,gm:new Set,hub:new Set,st:new Set,sat:new Set,zt:new Set,mh:new Set};
-const FLAB={zone:'Zone',gm:'GM',hub:'Hub',st:'Status',sat:'Satellite',zt:'Zone-type',mh:'Mother hub'};
+const F={zone:new Set,gm:new Set,rm:new Set,am:new Set,hub:new Set,st:new Set,sat:new Set,zt:new Set,mh:new Set};
+const FLAB={zone:'Zone',gm:'GM',rm:'RM',am:'AM',hub:'Hub',st:'Status',sat:'Satellite',zt:'Zone-type',mh:'Mother hub'};
 let SORT={},TEXT='';
 
 /* ---------- Built-in realistic dataset for standalone HTML preview ---------- */
 const MOCK_DATA = (function(){
   const dates = ['2026-12-09','2026-12-10','2026-12-11','2026-12-12','2026-12-13'];
   const hubsList = [
-    {name:'BLR_Peenya_FMH', z:'South', g:'Karthik R', s:'Non-Satellite'},
-    {name:'BLR_Bommanahalli_FMH', z:'South', g:'Karthik R', s:'Non-Satellite'},
-    {name:'BLR_Whitefield_SAT', z:'South', g:'Meera Nair', s:'Satellite'},
-    {name:'DEL_Okhla_FMH', z:'North', g:'Vikram Singh', s:'Non-Satellite'},
-    {name:'DEL_Dwarka_SAT', z:'North', g:'Vikram Singh', s:'Satellite'},
-    {name:'GGN_Bilaspur_FMH', z:'North', g:'Ananya Sharma', s:'Non-Satellite'},
-    {name:'BOM_Bhiwandi_FMH', z:'West', g:'Rohan Desai', s:'Non-Satellite'},
-    {name:'BOM_Andheri_SAT', z:'West', g:'Rohan Desai', s:'Satellite'},
-    {name:'PNQ_Chakan_FMH', z:'West', g:'Sneha Kulkarni', s:'Non-Satellite'},
-    {name:'CCU_Dankuni_FMH', z:'East', g:'Subhojit Sen', s:'Non-Satellite'},
-    {name:'CCU_SaltLake_SAT', z:'East', g:'Subhojit Sen', s:'Satellite'},
-    {name:'HYD_Shamshabad_FMH', z:'South', g:'Prashanth V', s:'Non-Satellite'},
-    {name:'MAA_Poonamallee_FMH', z:'South', g:'Prashanth V', s:'Non-Satellite'},
-    {name:'AMD_Changodar_FMH', z:'West', g:'Sneha Kulkarni', s:'Non-Satellite'},
-    {name:'JAI_Vishwakarma_SAT', z:'North', g:'Ananya Sharma', s:'Satellite'},
-    {name:'LKO_TransportNagar_FMH', z:'North', g:'Vikram Singh', s:'Non-Satellite'}
+    {name:'BLR_Peenya_FMH', z:'South', g:'Karthik R', rm:'Suresh M', am:'Deepak K', s:'Non-Satellite'},
+    {name:'BLR_Bommanahalli_FMH', z:'South', g:'Karthik R', rm:'Suresh M', am:'Deepak K', s:'Non-Satellite'},
+    {name:'BLR_Whitefield_SAT', z:'South', g:'Meera Nair', rm:'Suresh M', am:'Ravi T', s:'Satellite'},
+    {name:'DEL_Okhla_FMH', z:'North', g:'Vikram Singh', rm:'Amit Verma', am:'Neha G', s:'Non-Satellite'},
+    {name:'DEL_Dwarka_SAT', z:'North', g:'Vikram Singh', rm:'Amit Verma', am:'Neha G', s:'Satellite'},
+    {name:'GGN_Bilaspur_FMH', z:'North', g:'Ananya Sharma', rm:'Amit Verma', am:'Rahul P', s:'Non-Satellite'},
+    {name:'BOM_Bhiwandi_FMH', z:'West', g:'Rohan Desai', rm:'Kiran Joshi', am:'Pooja S', s:'Non-Satellite'},
+    {name:'BOM_Andheri_SAT', z:'West', g:'Rohan Desai', rm:'Kiran Joshi', am:'Pooja S', s:'Satellite'},
+    {name:'PNQ_Chakan_FMH', z:'West', g:'Sneha Kulkarni', rm:'Kiran Joshi', am:'Nitin R', s:'Non-Satellite'},
+    {name:'CCU_Dankuni_FMH', z:'East', g:'Subhojit Sen', rm:'Arjun Das', am:'Priya B', s:'Non-Satellite'},
+    {name:'CCU_SaltLake_SAT', z:'East', g:'Subhojit Sen', rm:'Arjun Das', am:'Priya B', s:'Satellite'},
+    {name:'HYD_Shamshabad_FMH', z:'South', g:'Prashanth V', rm:'Suresh M', am:'Vijay N', s:'Non-Satellite'},
+    {name:'MAA_Poonamallee_FMH', z:'South', g:'Prashanth V', rm:'Suresh M', am:'Vijay N', s:'Non-Satellite'},
+    {name:'AMD_Changodar_FMH', z:'West', g:'Sneha Kulkarni', rm:'Kiran Joshi', am:'Nitin R', s:'Non-Satellite'},
+    {name:'JAI_Vishwakarma_SAT', z:'North', g:'Ananya Sharma', rm:'Amit Verma', am:'Rahul P', s:'Satellite'},
+    {name:'LKO_TransportNagar_FMH', z:'North', g:'Vikram Singh', rm:'Amit Verma', am:'Neha G', s:'Non-Satellite'}
   ];
   const statuses = ['received_at_seller','dispatched_to_ph','received_at_ph'];
   const zonetypes = ['Zonal','B1','B2','B3','B4','B5','B6'];
@@ -360,16 +385,9 @@ const MOCK_DATA = (function(){
           const baseCount = Math.floor(rng() * 34 * hubWeight * stBoost * scale);
           if(baseCount <= 0) continue;
           const mhIdx = (h + (st===2 && rng()<0.25 ? 6 : 0)) % mhs.length;
-          rows.h.push(h);
-          rows.st.push(st);
-          rows.zt.push(zt);
-          rows.mh.push(mhIdx);
-          rows.c.push(Math.floor(rng() * cuts.length));
-          rows.p.push(1);
-          rows.b.push(Math.floor(rng() * 12));
-          rows.n.push(baseCount);
-          rows.l.push(0);
-          rows.d.push(0);
+          rows.h.push(h); rows.st.push(st); rows.zt.push(zt); rows.mh.push(mhIdx);
+          rows.c.push(Math.floor(rng() * cuts.length)); rows.p.push(1);
+          rows.b.push(Math.floor(rng() * 12)); rows.n.push(baseCount); rows.l.push(0); rows.d.push(0);
           totalN += baseCount;
         }
       }
@@ -387,15 +405,9 @@ const MOCK_DATA = (function(){
       const stIdx = Math.floor(rng() * statuses.length);
       const mhIdx = (hIdx + (stIdx===2 && rng()<0.25 ? 6 : 0)) % mhs.length;
       raw.t.push('FM' + (84219000 + dayIdx*100000 + i * 17));
-      raw.h.push(hIdx);
-      raw.st.push(stIdx);
-      raw.zt.push(Math.floor(rng() * zonetypes.length));
-      raw.mh.push(mhIdx);
-      raw.c.push(Math.floor(rng() * cuts.length));
-      raw.dt.push(0);
-      raw.p.push(1);
-      raw.d.push(0);
-      raw.l.push(0);
+      raw.h.push(hIdx); raw.st.push(stIdx); raw.zt.push(Math.floor(rng() * zonetypes.length));
+      raw.mh.push(mhIdx); raw.c.push(Math.floor(rng() * cuts.length));
+      raw.dt.push(0); raw.p.push(1); raw.d.push(0); raw.l.push(0);
       raw.s.push(Math.floor(rng() * sellerNames.length));
     }
 
@@ -403,43 +415,27 @@ const MOCK_DATA = (function(){
       summary: {date, total: totalN, pending: totalN, late: 0, lost: 0},
       data: {
         meta: {
-          date,
-          snapshot: date + ' 10:15 IST',
-          source: `fm_breach_${date.replace(/-/g,'')}.zip`,
-          edges: [2, 4, 8, 12, 24],
-          rows: totalN,
-          rows_raw: Math.round(totalN * 1.04),
+          date, snapshot: date + ' 10:15 IST', source: `fm_breach_${date.replace(/-/g,'')}.zip`,
+          edges: [2, 4, 8, 12, 24], rows: totalN, rows_raw: Math.round(totalN * 1.04),
           dupes_removed: Math.round(totalN * 0.04)
         },
         hubs: {
-          name: hubsList.map(x=>x.name),
-          z: hubsList.map(x=>x.z),
-          g: hubsList.map(x=>x.g),
-          s: hubsList.map(x=>x.s)
+          name: hubsList.map(x=>x.name), z: hubsList.map(x=>x.z), g: hubsList.map(x=>x.g),
+          rm: hubsList.map(x=>x.rm), am: hubsList.map(x=>x.am), s: hubsList.map(x=>x.s)
         },
-        status: statuses,
-        zonetype: zonetypes,
-        mh: mhs,
-        cuts: cuts,
-        rows: rows,
-        sellers: sellers
+        status: statuses, zonetype: zonetypes, mh: mhs, cuts: cuts, rows: rows, sellers: sellers
       },
       raw: raw
     };
   }
 
-  const byDate = {};
-  const summary = [];
+  const byDate = {}, summary = [];
   dates.forEach((dt, i) => {
     const built = buildDay(dt, i);
     byDate[dt] = built;
     summary.push(built.summary);
   });
-
-  return {
-    index: {dates, latest: dates[dates.length - 1], summary},
-    byDate
-  };
+  return {index: {dates, latest: dates[dates.length - 1], summary}, byDate};
 })();
 
 /* ---------- Theme / lamp ---------- */
@@ -508,12 +504,15 @@ async function load(date){
     const sk = ST_IDX[stLow] !== undefined ? ST_IDX[stLow] : -1;
     const mhVal = D.mh[R.mh[idx]];
     ROWS.push({
-      hi:h,hub:H.name[h],zone:H.z[h],gm:H.g[h],sat:H.s[h],
-      st:stVal,sk,
+      hi:h,hub:H.name[h],zone:H.z[h],gm:H.g[h],
+      rm:(H.rm&&H.rm[h]!=null)?H.rm[h]:'Unmapped',
+      am:(H.am&&H.am[h]!=null)?H.am[h]:'Unmapped',
+      sat:H.s[h],st:stVal,sk,
       zt:R.zt[idx]<0?'n/a':D.zonetype[R.zt[idx]],
       mh:mhVal,n:R.n[idx]
     });
   }
+  populateDropdowns();
   document.title='FM Dispatch Breach';
   $('#metaline').innerHTML=`Report <b>${D.meta.date}</b> · snapshot <b>${D.meta.snapshot}</b> · source <code>${D.meta.source}</code>`;
   $('#foot').textContent=`${fmt(D.meta.rows)} unique shipments (${fmt(D.meta.dupes_removed)} duplicate tracking IDs removed from ${fmt(D.meta.rows_raw)} rows)`;
@@ -521,10 +520,38 @@ async function load(date){
   if($('#rawbody').style.display!=='none'){await rawLoad();rawRender()}
 }
 
+/* ---------- Top dropdown filters ---------- */
+function populateDropdowns(){
+  const defs=[
+    ['#f_zone','zone','All Zones'],
+    ['#f_hub','hub','All Hubs'],
+    ['#f_gm','gm','All GMs'],
+    ['#f_rm','rm','All RMs'],
+    ['#f_am','am','All AMs']
+  ];
+  defs.forEach(([sel,key,allLabel])=>{
+    const el=$(sel);
+    const vals=[...new Set(ROWS.map(r=>r[key]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
+    el.innerHTML=`<option value="">${allLabel}</option>`+vals.map(v=>`<option value="${String(v).replace(/"/g,'&quot;')}">${v}</option>`).join('');
+    el.value = F[key].size===1 ? [...F[key]][0] : '';
+    el.onchange=()=>{
+      F[key].clear();
+      if(el.value) F[key].add(el.value);
+      render();
+    };
+  });
+}
+function syncDropdowns(){
+  [['#f_zone','zone'],['#f_hub','hub'],['#f_gm','gm'],['#f_rm','rm'],['#f_am','am']].forEach(([sel,key])=>{
+    const el=$(sel);
+    if(el) el.value = F[key].size===1 ? [...F[key]][0] : '';
+  });
+}
+
 /* ---------- Filtering & aggregation ---------- */
 const pass=r=>{
   for(const k in F){if(F[k].size&&!F[k].has(r[k]))return false}
-  if(TEXT&&!(r.hub+' '+r.gm+' '+r.mh).toLowerCase().includes(TEXT))return false;
+  if(TEXT&&!(r.hub+' '+r.gm+' '+r.rm+' '+r.am+' '+r.mh).toLowerCase().includes(TEXT))return false;
   return true;
 };
 function agg(keyFn,rows){
@@ -553,17 +580,15 @@ function toggle(dim,v){
 
 /* ---------- Render ---------- */
 function render(){
+  syncDropdowns();
   const rows=ROWS.filter(pass),T=tot(rows);
   chips();scene(T);kpis(T);minis(rows,T);insights(rows,T);
-  donut(T);trend();
-  hstack('#c_zone',agg(r=>r.zone,rows).sort((a,b)=>b.n-a.n),'zone');
-  hstack('#c_status',agg(r=>r.st,rows).sort((a,b)=>b.n-a.n),'st');
-  hstack('#c_zt',agg(r=>r.zt,rows).sort((a,b)=>b.n-a.n),'zt');
-  hstack('#c_sat',agg(r=>r.sat,rows).sort((a,b)=>b.n-a.n),'sat');
-  table('status','Status',agg(r=>r.st,rows),'st');
-  table('zone','Zone',agg(r=>r.zone,rows),'zone');
   table('gm','GM',agg(r=>r.gm,rows),'gm');
   table('hub','Hub',agg(r=>r.hub,rows),'hub',+$('#topn').value);
+  trend();
+  hstack('#c_zone',agg(r=>r.zone,rows).sort((a,b)=>b.n-a.n),'zone');
+  hstack('#c_zt',agg(r=>r.zt,rows).sort((a,b)=>b.n-a.n),'zt');
+  hstack('#c_sat',agg(r=>r.sat,rows).sort((a,b)=>b.n-a.n),'sat');
   table('mh','Mother hub',agg(r=>r.mh,rows),'mh',15);
   sellers();
   document.querySelectorAll('.lgb').forEach(e=>e.innerHTML='<span class="hint">Status:</span>'+ST_LAB.map((lab,i)=>`<span><i style="background:${SC[i]}"></i>${lab}</span>`).join(''));
@@ -649,25 +674,6 @@ function insights(rows,T){
 const cf=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(Math.round(n));
 const LT=k=>k===1?'#111827':'#fff';
 
-function donut(T){
-  const el=$('#c_donut'),parts=ST_LAB.map((lab,i)=>[lab,T.s[i],SC[i],ST_KEYS[i]]),R=84,r=56,cx=120,cy=110;
-  let a0=-Math.PI/2,s='';
-  parts.forEach((p,idx)=>{
-    if(!T.n||!p[1])return;
-    const fr=p[1]/T.n,a1=a0+fr*2*Math.PI-(fr>.999?.001:0),big=fr>.5?1:0,P=(a,rad)=>[cx+rad*Math.cos(a),cy+rad*Math.sin(a)];
-    const [x0,y0]=P(a0,R),[x1,y1]=P(a1,R),[x2,y2]=P(a1,r),[x3,y3]=P(a0,r);
-    const [lx,ly]=P((a0+a1)/2,(R+r)/2),lab=fr>.05?`<text x="${lx}" y="${ly+3.5}" text-anchor="middle" style="font-size:11px;font-weight:800;fill:${LT(idx)};pointer-events:none">${(fr*100).toFixed(0)}%</text>`:'';
-    s+=`<path class="rect" style="cursor:pointer" data-st="${p[3]}" data-tip="<b>${p[0]}</b><br>${fmt(p[1])} · ${pc(p[1],T.n)}" fill="${p[2]}" d="M${x0} ${y0}A${R} ${R} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${big} 0 ${x3} ${y3}Z"/>`+lab;
-    a0=a1;
-  });
-  el.innerHTML=`<svg viewBox="0 0 240 220" width="240" height="220" style="width:240px;height:220px;margin:auto;display:block">${s}<text x="120" y="108" text-anchor="middle" style="font-size:22px;font-weight:800;fill:var(--ink)">${fmt(T.n)}</text><text x="120" y="126" text-anchor="middle">shipments</text></svg>
-  <div class="legend" style="justify-content:center">${parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${pc(p[1],T.n)}</span>`).join('')}</div>`;
-  el.querySelectorAll('path').forEach(p=>p.onclick=()=>{
-    const match=(D.status||[]).find(st=>String(st).trim().toLowerCase()===p.dataset.st)||p.dataset.st;
-    toggle('st',match);
-  });
-}
-
 function axis(maxv,h,pad,w){
   let s='';const st=niceStep(maxv/4);
   for(let v=0;v<=maxv;v+=st){
@@ -679,16 +685,21 @@ function axis(maxv,h,pad,w){
 function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1))),m=x/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p}
 
 function trend(){
-  const S=IDX.summary,H=265,pad={l:48,r:48,t:26,b:36},W=Math.max(460,S.length*72+pad.l+pad.r);
-  let mx=Math.max(...S.map(x=>x.total))||1;mx=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));
+  const S=IDX.summary,H=280,pad={l:56,r:56,t:36,b:44};
+  const W=Math.max(1080,S.length*96+pad.l+pad.r);
+  let mx=Math.max(...S.map(x=>x.total))||1;
+  mx=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));
   let s=axis(mx,H,pad,W);
-  const X=i=>S.length===1?W/2:pad.l+(W-pad.l-pad.r)*i/(S.length-1),Y=v=>pad.t+(H-pad.t-pad.b)*(1-v/mx);
-  [['total','var(--accent)','Total']].forEach(([k,c,n])=>{
-    if(S.length>1)s+=`<polyline fill="none" stroke="${c}" stroke-width="2.6" points="${S.map((x,i)=>X(i)+','+Y(x[k])).join(' ')}"/>`;
-    S.forEach((x,i)=>s+=`<circle class="rect" cx="${X(i)}" cy="${Y(x[k])}" r="${x.date===D.meta.date?6:4}" fill="${c}" stroke="var(--card-solid)" stroke-width="2" data-tip="<b>${x.date}</b><br>${n}: ${fmt(x[k])}"/><text x="${X(i)+9}" y="${Y(x[k])+4}" style="font-size:10px;font-weight:700;fill:var(--ink)">${cf(x[k])}</text>`);
+  const X=i=>S.length===1?W/2:pad.l+(W-pad.l-pad.r)*i/(S.length-1);
+  const Y=v=>pad.t+(H-pad.t-pad.b)*(1-v/mx);
+  if(S.length>1)s+=`<polyline fill="none" stroke="var(--accent)" stroke-width="3" points="${S.map((x,i)=>X(i)+','+Y(x.total)).join(' ')}"/>`;
+  S.forEach((x,i)=>{
+    const cx=X(i),cy=Y(x.total),cur=x.date===D.meta.date;
+    s+=`<circle class="rect" cx="${cx}" cy="${cy}" r="${cur?7:5}" fill="${cur?'var(--s2)':'var(--accent)'}" stroke="var(--card-solid)" stroke-width="2" data-tip="<b>${x.date}</b><br>Total breach: ${fmt(x.total)}"/>`;
+    s+=`<text x="${cx}" y="${cy-12}" text-anchor="middle" style="font-size:11px;font-weight:800;fill:var(--ink)">${fmt(x.total)}</text>`;
+    s+=`<text x="${cx}" y="${H-14}" text-anchor="middle" style="font-size:11px;${cur?'font-weight:800;fill:var(--accent)':''}">${x.date}</text>`;
   });
-  S.forEach((x,i)=>{s+=`<text x="${X(i)}" y="${H-10}" text-anchor="middle">${x.date.slice(5)}</text>`});
-  $('#c_trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;display:block">${s}</svg><div class="legend"><span><i style="background:var(--accent)"></i>Total breach</span></div>`;
+  $('#c_trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;display:block">${s}</svg><div class="legend"><span><i style="background:var(--accent)"></i>Total breach (day-wise)</span><span><i style="background:var(--s2)"></i>Selected report date</span></div>`;
 }
 
 function hstack(sel,items,dim){
@@ -730,7 +741,7 @@ function table(id,label,items,dim,limit){
 }
 
 function sellers(){
-  const H=D.hubs,ok=h=>(!F.zone.size||F.zone.has(H.z[h]))&&(!F.gm.size||F.gm.has(H.g[h]))&&(!F.hub.size||F.hub.has(H.name[h]))&&(!F.sat.size||F.sat.has(H.s[h]))&&(!TEXT||(H.name[h]+H.g[h]).toLowerCase().includes(TEXT));
+  const H=D.hubs,ok=h=>(!F.zone.size||F.zone.has(H.z[h]))&&(!F.gm.size||F.gm.has(H.g[h]))&&(!F.rm.size||F.rm.has((H.rm&&H.rm[h]!=null)?H.rm[h]:'Unmapped'))&&(!F.am.size||F.am.has((H.am&&H.am[h]!=null)?H.am[h]:'Unmapped'))&&(!F.hub.size||F.hub.has(H.name[h]))&&(!F.sat.size||F.sat.has(H.s[h]))&&(!TEXT||(H.name[h]+H.g[h]).toLowerCase().includes(TEXT));
   const L=D.sellers.filter(s=>ok(s[1])),items=L.map(s=>({key:s[0],hub:H.name[s[1]],gm:H.g[s[1]],n:s[2]}));
   $('#t_seller').innerHTML=`<table><thead><tr><th>Seller</th><th>Hub</th><th>GM</th><th>Breaches</th></tr></thead><tbody>${items.map(x=>`<tr><td class="name">${x.key}</td><td class="name" style="text-align:right">${x.hub}</td><td style="text-align:right">${x.gm}</td><td><b>${fmt(x.n)}</b></td></tr>`).join('')||'<tr><td colspan=4>No sellers match</td></tr>'}</tbody></table>`;
   TB.seller={cols:[['k','Seller'],['hub','Hub'],['gm','GM'],['n','Breaches']],rows:items,seller:1};
@@ -792,7 +803,14 @@ function rawVal(i,k){
 function rawRender(){
   if(!RAW){return}
   const H=D.hubs,n=RAW.t.length,out=[];
-  const sets=[['zone',i=>H.z[RAW.h[i]]],['gm',i=>H.g[RAW.h[i]]],['hub',i=>H.name[RAW.h[i]]],['sat',i=>H.s[RAW.h[i]]],['st',i=>D.status[RAW.st[i]]],['zt',i=>RAW.zt[i]<0?'n/a':D.zonetype[RAW.zt[i]]],['mh',i=>D.mh[RAW.mh[i]]]].filter(x=>F[x[0]].size);
+  const sets=[
+    ['zone',i=>H.z[RAW.h[i]]],['gm',i=>H.g[RAW.h[i]]],
+    ['rm',i=>(H.rm&&H.rm[RAW.h[i]]!=null)?H.rm[RAW.h[i]]:'Unmapped'],
+    ['am',i=>(H.am&&H.am[RAW.h[i]]!=null)?H.am[RAW.h[i]]:'Unmapped'],
+    ['hub',i=>H.name[RAW.h[i]]],['sat',i=>H.s[RAW.h[i]]],
+    ['st',i=>D.status[RAW.st[i]]],['zt',i=>RAW.zt[i]<0?'n/a':D.zonetype[RAW.zt[i]]],
+    ['mh',i=>D.mh[RAW.mh[i]]]
+  ].filter(x=>F[x[0]].size);
   for(let i=0;i<n;i++){
     let ok=true;for(const [k,f] of sets){if(!F[k].has(f(i))){ok=false;break}}if(!ok)continue;
     if(TEXT&&!(RAW.t[i]+' '+H.name[RAW.h[i]]+' '+H.g[RAW.h[i]]+' '+D.mh[RAW.mh[i]]+' '+(RAW.s[i]<0?'':RAW.sellers[RAW.s[i]])).toLowerCase().includes(TEXT))continue;
@@ -826,8 +844,8 @@ $('#rawcsv').onclick=()=>{
   a.download=`raw_${D.meta.date}.csv`;a.click();
 };
 
-/* ---------- Cutoff visual (from root cutoffFile.csv -> data/cutoffs.json) ---------- */
-let CUTDATA=null, CUTSEL='', CUTQ='';
+/* ---------- Cutoff lookup table (from root cutoffFile.csv -> data/cutoffs.json) ---------- */
+let CUTDATA=null, CUTQ='';
 async function loadCutoffs(){
   try{
     const res = await fetch('data/cutoffs.json?'+Date.now());
@@ -836,36 +854,13 @@ async function loadCutoffs(){
     $('#cut-meta').textContent = `${fmt(CUTDATA.total_hubs)} hubs · ${fmt(CUTDATA.total_lanes)} lanes`;
     renderCutoffs();
   }catch(e){
-    $('#c_cutoff_map').innerHTML='<div class="hint" style="padding:18px">Run <code>python build.py</code> with <code>cutoffFile.csv</code> in root to generate <code>docs/data/cutoffs.json</code>.</div>';
+    $('#t_cutoffs').innerHTML='<div class="hint" style="padding:18px">Run <code>python build.py</code> with <code>cutoffFile.csv</code> in root to generate <code>docs/data/cutoffs.json</code>.</div>';
   }
 }
 function renderCutoffs(){
   if(!CUTDATA) return;
-  const slots=CUTDATA.slots, H=250, pad={l:42,r:24,t:26,b:68};
-  const W=Math.max(680, slots.length*44+pad.l+pad.r);
-  const mx=Math.max(1,...slots.map(s=>s.hubs));
-  const bw=(W-pad.l-pad.r)/Math.max(1,slots.length);
-  const top=niceStep(mx/4)*Math.ceil(mx/niceStep(mx/4));
-  let s=axis(top,H,pad,W);
-  slots.forEach((x,i)=>{
-    const hh=H-pad.t-pad.b, bh=hh*x.hubs/top, X=pad.l+i*bw, active=CUTSEL===x.cutoff;
-    s+=`<g class="rect" style="cursor:pointer" data-ct="${x.cutoff}" data-tip="<b>${x.cutoff}</b><br>${fmt(x.hubs)} unique hubs">
-      <rect x="${X+4}" y="${H-pad.b-bh}" width="${Math.max(6,bw-8)}" height="${bh}" rx="3" fill="${active?'var(--s2)':'var(--s1)'}" ${active?'stroke="var(--ink)" stroke-width="1.5"':''}/>
-      <rect x="${X}" y="${pad.t}" width="${bw}" height="${hh}" fill="transparent"/>
-      <text x="${X+bw/2}" y="${H-pad.b-bh-5}" text-anchor="middle" style="font-size:9.5px;font-weight:700;fill:var(--ink)">${x.hubs}</text>
-      <text transform="translate(${X+bw/2},${H-pad.b+10}) rotate(45)" text-anchor="start" style="font-size:10px;${active?'font-weight:800;fill:var(--accent)':''}">${x.cutoff.slice(0,5)}</text>
-    </g>`;
-  });
-  $('#c_cutoff_map').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;height:${H}px;display:block">${s}</svg>`;
-  $('#c_cutoff_map').querySelectorAll('g[data-ct]').forEach(g=>g.onclick=()=>{
-    CUTSEL = CUTSEL===g.dataset.ct ? '' : g.dataset.ct;
-    $('#cut-clr').style.display = CUTSEL ? 'inline-block' : 'none';
-    renderCutoffs();
-  });
-
   const list = CUTDATA.lanes.filter(r =>
-    (!CUTSEL || r.cutoff===CUTSEL) &&
-    (!CUTQ || (r.hub+' '+r.mh+' '+r.cutoff).toLowerCase().includes(CUTQ))
+    !CUTQ || (r.hub+' '+r.mh+' '+r.cutoff).toLowerCase().includes(CUTQ)
   ).slice(0, 300);
   $('#t_cutoffs').innerHTML=`<table><thead><tr><th>Hub</th><th>Mother Hub</th><th>Cutoff</th><th>S2H</th></tr></thead><tbody>${
     list.map(r=>`<tr style="cursor:default"><td class="name" title="${r.hub}">${r.hub}</td><td class="name" style="text-align:right" title="${r.mh}">${r.mh||'—'}</td><td style="font-weight:700">${r.cutoff}</td><td>${r.s2h}</td></tr>`).join('')
@@ -873,7 +868,6 @@ function renderCutoffs(){
   }</tbody></table>`;
 }
 $('#cut-q').oninput=e=>{CUTQ=e.target.value.trim().toLowerCase();renderCutoffs()};
-$('#cut-clr').onclick=()=>{CUTSEL='';$('#cut-clr').style.display='none';renderCutoffs()};
 loadCutoffs();
 
 boot();
